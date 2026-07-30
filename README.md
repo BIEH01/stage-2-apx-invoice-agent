@@ -49,21 +49,55 @@ about the **suite**.
 
 ```
 agent/                 the generator (TypeScript)
-  openapi.ts           parses the contract into an operation catalog (no LLM)
-  generate.ts          calls Groq, validates, renders  ← the real generator
-  generate-offline.ts  renders from a seed set, no key  ← keeps a clean clone CI-green
-  validate.ts          drops hallucinated endpoints / undocumented statuses
-  render.ts            deterministic JSON-case → Playwright spec
+  openapi.ts           parses the contract into an operation catalog, and
+                       extracts each response schema with $refs resolved (no LLM)
+  generate.ts          per-tag generation, validation, retry, render ← the generator
+  generate-offline.ts  renders the same pipeline from a fixture, no API key
+  validate.ts          the gate: drops hallucinated endpoints, undocumented
+                       statuses, and cases that are contract-valid but unsafe
+                       to run
+  render.ts            deterministic JSON-case → Playwright spec, and writes
+                       contract-schemas.json
   prompts/             the committed system + user prompts
-  fixtures/            the offline seed case set
+  fixtures/            a valid seed set, and a deliberately-bad set for the
+                       validator demo
   out/                 manifest.json + rejected.json from the last generation
 tests/
   generated/           the committed, LLM-generated contract suite (project: contract)
+                       plus contract-schemas.json, extracted from the contract
   security/            the hand-written confidentiality suite (project: security)
-  helpers/             auth + createdb global setup
+  helpers/             auth, global setup, and the contract-shape checker
+scripts/
+  check-run.ts         the CI gate: separates findings from harness errors
+  three-runs.sh        the three required runs
+run-artifacts/         what those three runs produced
 apx-invoice-api/       the provided fixture (compose, contract, image tar)
 .github/workflows/     CI
 ```
+
+See the validator reject things for yourself:
+
+```bash
+npm run validate:demo
+```
+
+It puts `agent/fixtures/cases.hallucinated.json` through the real validator and
+prints why each case was dropped. Eight cases in, seven rejected, one accepted
+as a control:
+
+| Case | Why it is rejected |
+|---|---|
+| `hallucinated-endpoint` | the path is not in the contract |
+| `undocumented-status` | the contract does not list that status for that operation |
+| `unknown-auth-actor` | an actor the harness cannot produce |
+| `real-actor-asserting-401` | an authenticated actor asserting 401 on a secured endpoint |
+| `missing-path-param` | templated path with no value supplied |
+| `mid-run-database-reset` | valid against the contract, wipes the run |
+| `mutates-seed-account-password` | valid against the contract, breaks every later login |
+| `valid-control-case` | **accepted** — proves the validator is not just refusing everything |
+
+The last two are the point: both are perfectly legal against the contract.
+Contract-validity and run-safety are different questions.
 
 ---
 
@@ -107,27 +141,45 @@ npm run test:report                   # open the HTML report
 
 ---
 
-## Regenerating the suite with the LLM
+## Where the committed suite came from
 
-The suite in `tests/generated/` is committed. It was rendered by
-`npm run generate:offline` from a seed case set so that a clean clone is
-CI-green with no API key. **To produce the real model output**, add a Groq key
-and run the generator:
+**`tests/generated/` is live model output.** It was produced by
+`npm run generate` against `llama-3.3-70b-versatile` via Groq, and every file
+carries its provenance in its header:
+
+```
+// GENERATED FILE — do not edit by hand.
+// Live LLM output from llama-3.3-70b-versatile, validated against the contract.
+```
+
+`agent/out/manifest.json` is the record of that run: which model, how many cases
+were proposed per contract tag, how many survived validation, how many were
+rejected and for what reason, and how many attempts each tag took.
+`agent/out/rejected.json` holds the cases that were thrown out.
+
+The generation step ran on a developer machine and needs a Groq key. **CI never
+does** — it runs the committed spec files, not the generator, which is what
+keeps the pipeline free of model API keys and the runs reproducible.
+
+`npm run generate:offline` also exists. It renders the same pipeline from a
+hand-checked fixture (`agent/fixtures/cases.seed.json`) with no API key, and is
+useful for exercising the validator and renderer without spending tokens. **It
+did not produce the committed suite**; anything it renders is stamped
+`Rendered OFFLINE ... NOT live LLM output` in the file header, so the two can
+never be confused.
+
+### Regenerating
 
 ```bash
 cp .env.example .env                  # then edit .env and set GROQ_API_KEY
-export $(grep -v '^#' .env | xargs)   # or use direnv / your shell of choice
 npm run generate                      # calls Groq, validates, rewrites tests/generated/
 ```
 
-Default model is `openai/gpt-oss-120b`; override with `GROQ_MODEL`
-(`llama-3.3-70b-versatile` is a good fallback). The generation step is the only
-thing that ever needs a key — **CI never does**, because CI runs the committed
-specs, not the generator.
+Any OpenAI-compatible model works; override with `GROQ_MODEL`. See
+`.env.example` for the default and for the one tuning knob that matters on a
+free tier.
 
-After regenerating, review the diff and `agent/out/manifest.json` (it records
-the model, how many cases were proposed, and how many were rejected and why),
-then commit.
+After regenerating, review the diff and `agent/out/manifest.json`, then commit.
 
 ---
 
@@ -138,8 +190,28 @@ then commit.
 ```
 
 This runs the committed suite three times against a service that is **not
-restarted** between runs, reseeding the DB before each, and saves each run's
-JSON under `run-artifacts/`. The analysis lives in [`REPORT.md`](REPORT.md).
+restarted** between runs, and saves each run's raw JSON, its
+harness-vs-findings classification, and the service's own state afterwards under
+`run-artifacts/`.
+
+The script deliberately does **not** reset the database between runs. The
+suite's own global setup calls `GET /createdb` once per invocation, and that
+reset is part of the suite's design, so it is what the three runs should
+exercise. Resetting again from the script would hide the one thing worth
+measuring — whether run N inherits anything from run N-1.
+
+To see what that reset is doing, turn it off:
+
+```bash
+curl -s localhost:9080/createdb            # start from a known state
+SKIP_RESET=1 npx playwright test           # run A
+SKIP_RESET=1 npx playwright test           # run B — two extra failures appear
+```
+
+The two create-cases collide with themselves on the second run. Both are
+**suite** properties, not service bugs: the service is correctly rejecting a
+duplicate username and a duplicate invoice reference. The analysis lives in
+[`REPORT.md`](REPORT.md).
 
 ---
 
@@ -149,11 +221,36 @@ JSON under `run-artifacts/`. The analysis lives in [`REPORT.md`](REPORT.md).
   output that looks right and does not run. Instead the model emits a constrained
   case schema (`agent/types.ts`) and our fixed renderer produces the TypeScript.
   The model cannot break the harness because it never writes the harness.
-- **Why we drop instead of repair.** When the model references an endpoint that
-  is not in the contract, or asserts a status the contract does not document for
-  that operation, `validate.ts` drops the case and records why. Repairing it
-  would mean guessing intent — reintroducing the unreliability we removed.
+- **Why the schema is in the prompt.** The first live run rejected 27 of 27
+  cases: the prompt described some fields in prose and left the rest implied, so
+  the model invented its own field names. The exact schema and a worked example
+  are now in `agent/prompts/system.txt`.
+- **Why we drop instead of repair, but retry once.** A case referencing an
+  endpoint not in the contract, or asserting a status the contract does not
+  document, is dropped and recorded — repairing it means guessing intent, which
+  reintroduces the unreliability the validator exists to remove. But the model
+  gets exactly one chance to fix what was dropped: the retry feeds back each
+  rejected case with the validator's specific complaint and asks for
+  replacements for those alone. Already-accepted cases are kept, not re-rolled.
+- **Why contract-validity is not enough.** `GET /createdb` and
+  `PUT /users/v1/acme.ops/password` are both perfectly valid against the
+  contract and both wreck a run — one wipes the database mid-suite, the other
+  rewrites credentials the harness logs in with. The validator answers two
+  separate questions: is this valid, and is this safe to run. Credential-mutating
+  operations are pointed at a throwaway account global setup registers.
+- **Why the renderer asserts response shape.** Across a full generation run, 4
+  of 65 proposed cases asserted anything about a response body. What a response
+  must look like is not a judgement call — it is written down in the contract —
+  so `render.ts` emits `expectContractShape(res, operationId, status)` on every
+  case, checked against schemas extracted mechanically from the OpenAPI file.
+  Detection went from 5 findings to 13.
+- **Why generation is per tag.** A focused slice gets a focused prompt, the
+  retry can re-ask about one tag instead of re-rolling everything, and a tag
+  that fails costs only that tag rather than the whole run.
 - **Where the human draws the line.** The cross-account confidentiality of
   `internal_note` is a security property, not a status code the model can derive
   from the contract. It is authored by hand and asserted to the contract's
   requirement, so a leak shows up as a failing test, not a passing one.
+- **What CI is allowed to be red about.** A failing assertion is a finding about
+  the service and is published, not fatal. A harness error means the suite could
+  not do its job, and that is fatal. `scripts/check-run.ts` draws the line.
