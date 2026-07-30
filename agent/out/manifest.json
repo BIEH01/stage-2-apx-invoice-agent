@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-07-30T00:41:14.028Z",
+  "generatedAt": "2026-07-30T14:14:20.923Z",
   "model": "OFFLINE-SEED (not an LLM)",
   "source": "agent/fixtures/cases.seed.json",
   "specTitle": "apx-invoice-api",

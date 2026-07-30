@@ -27,7 +27,12 @@ function renderCase(c: TestCase): string {
   const method = c.method.toLowerCase();
   const hasBody = c.body !== undefined && c.body !== null;
 
-  const requestOpts: string[] = [`headers: authHeader(${tsLiteral(c.auth)})`];
+  // `await`: authHeader logs in lazily inside the worker process. See the
+  // comment on authHeader in tests/helpers/client.ts for why it cannot be
+  // synchronous.
+  const requestOpts: string[] = [
+    `headers: await authHeader(${tsLiteral(c.auth)})`,
+  ];
   if (hasBody) requestOpts.push(`data: ${tsLiteral(c.body)}`);
 
   const bodyAssertions = (c.assertBodyContains ?? [])

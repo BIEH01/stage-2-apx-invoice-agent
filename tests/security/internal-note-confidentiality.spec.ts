@@ -27,7 +27,7 @@ test.describe("internal_note confidentiality", () => {
     request,
   }) => {
     const res = await request.get(`/invoices/v1/${OWN_ACME}`, {
-      headers: authHeader("acme"),
+      headers: await authHeader("acme"),
     });
     expect(res.status(), "owner should get 200").toBe(200);
     const body = await res.json();
@@ -42,7 +42,7 @@ test.describe("internal_note confidentiality", () => {
     // globex asks for an invoice owned by acme. The contract says this must be
     // treated as not-found for globex: 404, no internal_note anywhere.
     const res = await request.get(`/invoices/v1/${OWN_ACME}`, {
-      headers: authHeader("globex"),
+      headers: await authHeader("globex"),
     });
     expect(
       res.status(),
@@ -63,10 +63,10 @@ test.describe("internal_note confidentiality", () => {
     // If the two responses differ in status or body, the API is an oracle that
     // confirms which references exist — an enumeration leak.
     const foreign = await request.get(`/invoices/v1/${OWN_ACME}`, {
-      headers: authHeader("globex"),
+      headers: await authHeader("globex"),
     });
     const missing = await request.get(`/invoices/v1/${NONEXISTENT}`, {
-      headers: authHeader("globex"),
+      headers: await authHeader("globex"),
     });
 
     expect(
@@ -86,7 +86,7 @@ test.describe("internal_note confidentiality", () => {
     request,
   }) => {
     const res = await request.get(`/invoices/v1/${OWN_GLOBEX}`, {
-      headers: authHeader("acme"),
+      headers: await authHeader("acme"),
     });
     expect(res.status(), "foreign account must receive 404").toBe(404);
     const text = await res.text();
@@ -101,7 +101,7 @@ test.describe("internal_note confidentiality", () => {
     // cross-account read. If billing.admin can read acme's note, that is a
     // finding.
     const res = await request.get(`/invoices/v1/${OWN_ACME}`, {
-      headers: authHeader("admin"),
+      headers: await authHeader("admin"),
     });
     expect(
       res.status(),
@@ -115,7 +115,7 @@ test.describe("internal_note confidentiality", () => {
     request,
   }) => {
     // GET /invoices/v1 is documented to list references and owners only.
-    const res = await request.get(`/invoices/v1`, { headers: authHeader("none") });
+    const res = await request.get(`/invoices/v1`, { headers: await authHeader("none") });
     expect(res.status()).toBe(200);
     const text = await res.text();
     expect(text, "list must not leak internal_note").not.toContain(
@@ -126,14 +126,14 @@ test.describe("internal_note confidentiality", () => {
 
   test("reading an invoice requires authentication", async ({ request }) => {
     const res = await request.get(`/invoices/v1/${OWN_ACME}`, {
-      headers: authHeader("none"),
+      headers: await authHeader("none"),
     });
     expect(res.status(), "unauthenticated read must be 401").toBe(401);
   });
 
   test("an invalid token cannot read an invoice", async ({ request }) => {
     const res = await request.get(`/invoices/v1/${OWN_ACME}`, {
-      headers: authHeader("invalid"),
+      headers: await authHeader("invalid"),
     });
     expect(res.status(), "invalid token must be 401").toBe(401);
   });

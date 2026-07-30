@@ -8,7 +8,7 @@ import { authHeader } from '../helpers/client.ts';
 test.describe("contract: service", () => {
 
   test("service-banner-200 — service banner returns name and version", async ({ request }) => {
-    const res = await request.get("/", { headers: authHeader("none") });
+    const res = await request.get("/", { headers: await authHeader("none") });
     expect(res.status(), 'status code').toBe(200);
     const body = await res.json().catch(() => ({}));
     expect(body, 'expected key "message" in response body').toHaveProperty("message");
@@ -16,7 +16,7 @@ test.describe("contract: service", () => {
   });
 
   test("createdb-200 — reset endpoint reseeds and returns 200", async ({ request }) => {
-    const res = await request.get("/createdb", { headers: authHeader("none") });
+    const res = await request.get("/createdb", { headers: await authHeader("none") });
     expect(res.status(), 'status code').toBe(200);
     const body = await res.json().catch(() => ({}));
     expect(body, 'expected key "message" in response body').toHaveProperty("message");

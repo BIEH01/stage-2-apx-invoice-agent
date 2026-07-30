@@ -42,27 +42,36 @@ export async function loginToken(actor: keyof typeof CREDENTIALS): Promise<strin
 }
 
 /**
- * Builds the headers for a request as a given actor. Synchronous by design so
- * the generated specs stay simple; tokens are warmed lazily on first use via
- * a tiny synchronous cache primed in globalSetup would be nicer, but Playwright
- * fixtures make async the honest choice — so this returns a header object using
- * a token that must already be cached. globalSetup warms all three.
+ * Builds the headers for a request as a given actor.
+ *
+ * ASYNC ON PURPOSE. An earlier version of this helper was synchronous and read
+ * from `tokenCache`, which globalSetup was expected to have filled. That does
+ * not work: Playwright runs globalSetup in the main process and test bodies in
+ * separate worker processes, so the worker imports a *fresh* copy of this
+ * module with an empty cache. Every authenticated test died on
+ * `no cached token for "acme"` before it could assert anything — 20 of 35.
+ *
+ * Logging in lazily, inside the worker, is what makes the cache meaningful:
+ * `loginToken` memoises per worker process, so with `workers: 1` each actor
+ * logs in exactly once per run and the token is reused from there.
  */
-export function authHeader(actor: AuthActor): Record<string, string> {
+export async function authHeader(
+  actor: AuthActor,
+): Promise<Record<string, string>> {
   const base = { "Content-Type": "application/json" };
   if (actor === "none") return base;
   if (actor === "invalid") {
     return { ...base, Authorization: `Bearer ${INVALID_TOKEN}` };
   }
-  const token = tokenCache.get(actor);
-  if (!token) {
-    throw new Error(
-      `no cached token for "${actor}". globalSetup should have warmed it.`,
-    );
-  }
-  return { ...base, Authorization: `Bearer ${token}` };
+  return { ...base, Authorization: `Bearer ${await loginToken(actor)}` };
 }
 
+/**
+ * Called from globalSetup. It no longer primes anything the workers can see —
+ * it is kept as an early, loud check that the seed credentials in this file
+ * still match the service, so a credentials drift fails once up front instead
+ * of as a confusing cascade of 401s spread across the suite.
+ */
 export async function warmTokens(): Promise<void> {
   await Promise.all(
     (Object.keys(CREDENTIALS) as (keyof typeof CREDENTIALS)[]).map(loginToken),
