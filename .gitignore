@@ -4,6 +4,11 @@ test-results/
 .env
 *.log
 
-# The generator's raw LLM output is committed on purpose (see agent/out/),
-# EXCEPT the transient debug dump which is not needed to reproduce a run.
+# NOTE: run-artifacts/ is deliberately NOT ignored. The three required runs
+# write their raw Playwright JSON there and it is committed as the evidence
+# behind REPORT.md's run-to-run analysis.
+
+# The generator's bookkeeping (manifest.json, rejected.json) IS committed —
+# it is the evidence of what the model proposed and what the validator threw
+# out. Only the transient raw dump of the model response is ignored.
 agent/out/raw-response.*.json

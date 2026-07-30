@@ -1,3 +1,6 @@
-# The service image ships as a large binary; track it with Git LFS so CI can
-# check it out and load it. Run `git lfs install` once before committing.
-apx-invoice-api/*.tar.gz filter=lfs diff=lfs merge=lfs -text
+# The service image ships as a 41 MB binary. That is comfortably under GitHub's
+# 100 MB per-file limit, so it is committed as a plain binary blob rather than
+# through Git LFS. Keeping it in ordinary Git is what makes `git clone` alone
+# sufficient to run CI — no `git lfs install`, no smudge filter, no extra step
+# for whoever reviews this.
+apx-invoice-api/*.tar.gz binary

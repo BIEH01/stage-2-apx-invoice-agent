@@ -15,10 +15,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - name: Checkout (with LFS — the service image ships as an LFS object)
+      # The service image is a plain 41 MB blob in the repo (see .gitattributes),
+      # so a bare checkout is all CI needs — no LFS, no extra setup step.
+      - name: Checkout
         uses: actions/checkout@v4
-        with:
-          lfs: true
+
+      - name: Verify the image archive arrived intact
+        working-directory: apx-invoice-api
+        run: shasum -a 256 -c SHA256SUMS
 
       - name: Load the service image
         run: |

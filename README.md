@@ -45,29 +45,21 @@ apx-invoice-api/       the provided fixture (compose, contract, image tar)
 - Docker (with the Compose plugin)
 - Node.js 20+
 
-### 1. Put the service image in place
+### 1. Stand the service up
 
-The assignment ships the image as a file. Place `apx-invoice-api-1.4.0.tar.gz`
-in `apx-invoice-api/` (it is expected there by CI and the commands below). It is
-large, so track it with Git LFS before committing:
-
-```bash
-git lfs install
-git lfs track "apx-invoice-api/*.tar.gz"
-git add .gitattributes apx-invoice-api/apx-invoice-api-1.4.0.tar.gz
-```
-
-### 2. Stand the service up
+The service image is committed to this repository, so a plain `git clone` is all
+you need — there is nothing to fetch and no registry to pull from.
 
 ```bash
 cd apx-invoice-api
+shasum -a 256 -c SHA256SUMS          # optional: confirm the archive is intact
 docker load < apx-invoice-api-1.4.0.tar.gz
 docker compose up -d --wait
 curl http://localhost:9080/          # { "message": "apx-invoice-api", ... }
 cd ..
 ```
 
-### 3. Install and run the suite
+### 2. Install and run the suite
 
 ```bash
 npm ci

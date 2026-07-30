@@ -1,8 +1,0 @@
-Put the provided service image here:
-
-    apx-invoice-api-1.4.0.tar.gz
-
-It is not committed by this scaffold because it is large and ships separately.
-Track it with Git LFS before committing (see ../README.md, "Put the service
-image in place"). CI loads whatever apx-invoice-api-*.tar.gz it finds in this
-folder.
