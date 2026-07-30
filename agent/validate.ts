@@ -32,6 +32,9 @@ const CREDENTIAL_MUTATING_PATHS = new Set([
  */
 const RESET_PATH = "/createdb";
 
+/** Account deletion. Destructive to any account the rest of the run needs. */
+const DELETE_USER_PATH = "/users/v1/{username}";
+
 /**
  * The gate between "what the model said" and "what we are willing to run".
  *
@@ -62,7 +65,20 @@ export function validateCases(
     const reasons: string[] = [];
 
     // 1. Structural sanity.
+    //
+    //    `group` and `operationId` matter as much as the rest even though
+    //    neither affects whether a case runs: `group` decides which spec file
+    //    the case is written to, and `operationId` is what the manifest counts
+    //    coverage with. A case missing them still executes, so an earlier
+    //    version of this validator let them through — and the result was every
+    //    case landing in a misc.spec.ts with the manifest reporting all 14
+    //    operations as uncovered. A suite that lies about its own coverage is
+    //    worse than one that is visibly short.
     if (!c.id || typeof c.id !== "string") reasons.push("missing id");
+    if (!c.group || typeof c.group !== "string") reasons.push("missing group");
+    if (!c.operationId || typeof c.operationId !== "string") {
+      reasons.push("missing operationId");
+    }
     if (!c.method || !c.path) reasons.push("missing method or path");
     if (typeof c.expectedStatus !== "number") {
       reasons.push("expectedStatus is not a number");
@@ -77,6 +93,23 @@ export function validateCases(
     }
 
     if (op) {
+      // 2a. operationId and group must be the catalog's own values for this
+      //     endpoint, not merely non-empty. A plausible-looking operationId
+      //     that does not exist would be counted as covering an operation that
+      //     nothing tests.
+      if (c.operationId && c.operationId !== op.operationId) {
+        reasons.push(
+          `operationId "${c.operationId}" does not match the catalog entry ` +
+            `for ${opKey(op.method, op.path)} (expected "${op.operationId}")`,
+        );
+      }
+      if (c.group && c.group !== op.tag) {
+        reasons.push(
+          `group "${c.group}" does not match the contract tag for ` +
+            `${opKey(op.method, op.path)} (expected "${op.tag}")`,
+        );
+      }
+
       // 3. The asserted status must be documented for THIS operation.
       if (!op.documentedStatuses.includes(c.expectedStatus)) {
         reasons.push(
@@ -138,10 +171,36 @@ export function validateCases(
     //     says these operations update "the account the token belongs to",
     //     which leaves it open whether the {username} in the path is honoured
     //     at all; requiring both means the case is safe either way.
+    const isRealActor = c.auth !== "none" && c.auth !== "invalid";
+
+    // 6c. Order-safety: reject a delete that would actually remove an account
+    //     the rest of the run depends on — a seed account, or the throwaway
+    //     the credential-mutating cases authenticate as. The model reaches for
+    //     the throwaway here precisely because it was told the account is
+    //     disposable, which makes this worth enforcing rather than explaining.
+    //
+    //     The documented 200 for this operation is consequently NOT covered by
+    //     the generated suite. Reaching it needs a victim account registered by
+    //     one case and deleted by another, which is a cross-test ordering
+    //     dependency; a disclosed coverage gap beats a flaky test. The 401 and
+    //     404 paths are still covered, and REPORT.md records the gap.
+    if (
+      c.method === "DELETE" &&
+      c.path === DELETE_USER_PATH &&
+      isRealActor &&
+      c.pathParams?.username &&
+      (SEED_USERNAMES.has(c.pathParams.username) ||
+        c.pathParams.username === THROWAWAY_USERNAME)
+    ) {
+      reasons.push(
+        `deletes account "${c.pathParams.username}", which the harness needs ` +
+          "for the rest of the run. Cover this operation's 401 and 404 paths " +
+          "instead; its 200 is a disclosed coverage gap",
+      );
+    }
+
     const mutatesCredentials =
-      CREDENTIAL_MUTATING_PATHS.has(c.path) &&
-      c.auth !== "none" &&
-      c.auth !== "invalid";
+      CREDENTIAL_MUTATING_PATHS.has(c.path) && isRealActor;
 
     if (mutatesCredentials) {
       const target = c.pathParams?.username;

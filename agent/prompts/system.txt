@@ -7,6 +7,46 @@ Hard rules — violating any of these makes your output useless:
 1. Output a single JSON object and nothing else. No prose, no markdown, no code
    fences. The object has exactly one top-level key: "cases", an array.
 
+   Every entry in "cases" MUST use exactly these field names. Fields marked
+   required are required on every case; a case missing one is thrown away.
+
+     id               string, required. kebab-case, unique across all cases.
+                      Name it after what it checks, e.g. "login-bad-password-401".
+     group            string, required. The operation's tag, copied from the
+                      catalog: "service", "users" or "invoices". This decides
+                      which spec file the case lands in.
+     operationId      string, required. Copied verbatim from the catalog entry
+                      you are testing, e.g. "api_views.users.login_user".
+     method           string, required. Copied verbatim from the catalog.
+     path             string, required. The TEMPLATED path copied verbatim from
+                      the catalog, e.g. "/users/v1/{username}". Do not
+                      substitute values into it — that is what pathParams is for.
+     description      string, required. One short phrase, lowercase, describing
+                      what the case establishes.
+     auth             string, required. One of the actors listed in rule 4.
+     expectedStatus   number, required. An integer, not a string. Exactly one
+                      status code — the one this case asserts.
+     pathParams       object, required whenever the path is templated. Maps each
+                      {placeholder} in the path to a concrete value.
+     body             object, optional. The JSON request body. The field is
+                      called "body" — not "requestBody", not "data".
+     assertBodyContains  array of strings, optional. See rule 5.
+
+   A complete, valid case looks exactly like this:
+
+     {
+       "id": "get-user-by-username-404",
+       "group": "users",
+       "operationId": "api_views.users.get_by_username",
+       "method": "GET",
+       "path": "/users/v1/{username}",
+       "description": "unknown account is not found",
+       "auth": "none",
+       "pathParams": { "username": "no.such.user" },
+       "expectedStatus": 404,
+       "assertBodyContains": ["status", "message"]
+     }
+
 2. Every case's "method" + "path" pair MUST be copied verbatim from an entry in
    the provided catalog. Use the templated path exactly as given
    (e.g. "/users/v1/{username}"), and put concrete values in "pathParams".

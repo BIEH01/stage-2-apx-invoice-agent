@@ -1,13 +1,52 @@
 {
-  "generatedAt": "2026-07-30T14:30:41.062Z",
-  "model": "OFFLINE-SEED (not an LLM)",
-  "source": "agent/fixtures/cases.seed.json",
+  "generatedAt": "2026-07-30T14:59:00.779Z",
+  "model": "llama-3.3-70b-versatile",
   "specTitle": "apx-invoice-api",
   "specVersion": "1.4.0",
   "operationsInContract": 14,
-  "casesProposed": 25,
-  "casesAccepted": 25,
-  "casesRejected": 0,
+  "casesProposed": 31,
+  "casesAccepted": 28,
+  "casesRejected": 2,
+  "attempts": [
+    {
+      "attempt": 1,
+      "proposed": 1,
+      "accepted": 1,
+      "rejected": 0,
+      "rejectionReasons": [],
+      "tag": "service"
+    },
+    {
+      "attempt": 1,
+      "proposed": 21,
+      "accepted": 20,
+      "rejected": 1,
+      "rejectionReasons": [
+        "deletes account \"suite.throwaway\", which the harness needs for the rest of the run. Cover this operation's 401 and 404 paths instead; its 200 is a disclosed coverage gap"
+      ],
+      "tag": "users"
+    },
+    {
+      "attempt": 2,
+      "proposed": 2,
+      "accepted": 0,
+      "rejected": 2,
+      "rejectionReasons": [
+        "duplicate id: delete-user-401",
+        "duplicate id: delete-user-404"
+      ],
+      "tag": "users"
+    },
+    {
+      "attempt": 1,
+      "proposed": 7,
+      "accepted": 7,
+      "rejected": 0,
+      "rejectionReasons": [],
+      "tag": "invoices"
+    }
+  ],
+  "failedTags": [],
   "operationsCovered": [
     "api_views.invoices.add_new_invoice",
     "api_views.invoices.get_all_invoices",

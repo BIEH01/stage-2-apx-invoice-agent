@@ -1,139 +1,129 @@
 // GENERATED FILE — do not edit by hand.
-// Rendered OFFLINE from agent/fixtures/cases.seed.json — NOT live LLM output. Run `npm run generate` with a Groq key to replace with the model's output.
-// Group: users. Cases: 17.
+// Live LLM output from llama-3.3-70b-versatile, validated against the contract.
+// Group: users. Cases: 20.
 // Regenerate with: npm run generate  (live LLM)  or  npm run generate:offline
 import { test, expect } from '@playwright/test';
 import { authHeader } from '../helpers/client.ts';
 
 test.describe("contract: users", () => {
 
-  test("list-users-200 — lists all users", async ({ request }) => {
+  test("get-all-users-200 — retrieves all users", async ({ request }) => {
     const res = await request.get("/users/v1", { headers: await authHeader("none") });
     expect(res.status(), 'status code').toBe(200);
-    const body = await res.json().catch(() => ({}));
-    expect(body, 'expected key "users" in response body').toHaveProperty("users");
+
   });
 
-  test("register-new-account-200 — registers a brand-new account", async ({ request }) => {
-    const res = await request.post("/users/v1/register", { headers: await authHeader("none"), data: {"username":"newco.ops","password":"NewcoOps!2024","email":"ops@newco.example"} });
+  test("register-user-200 — registers a new account", async ({ request }) => {
+    const res = await request.post("/users/v1/register", { headers: await authHeader("none"), data: {"username":"newuser","password":"NewPassword!2024","email":"newuser@example.com"} });
     expect(res.status(), 'status code').toBe(200);
-    const body = await res.json().catch(() => ({}));
-    expect(body, 'expected key "status" in response body').toHaveProperty("status");
-    expect(body, 'expected key "message" in response body').toHaveProperty("message");
+
   });
 
-  test("register-duplicate-username-400 — registering an existing username is rejected", async ({ request }) => {
-    const res = await request.post("/users/v1/register", { headers: await authHeader("none"), data: {"username":"acme.ops","password":"Whatever!2024","email":"dupe@acme.example"} });
+  test("register-user-400 — missing required fields", async ({ request }) => {
+    const res = await request.post("/users/v1/register", { headers: await authHeader("none"), data: {"username":"newuser"} });
     expect(res.status(), 'status code').toBe(400);
-    const body = await res.json().catch(() => ({}));
-    expect(body, 'expected key "status" in response body').toHaveProperty("status");
-    expect(body, 'expected key "message" in response body').toHaveProperty("message");
+
   });
 
-  test("login-valid-200 — valid credentials return an auth token", async ({ request }) => {
+  test("login-user-200 — obtains an auth token", async ({ request }) => {
     const res = await request.post("/users/v1/login", { headers: await authHeader("none"), data: {"username":"acme.ops","password":"AcmeOps!2024"} });
     expect(res.status(), 'status code').toBe(200);
-    const body = await res.json().catch(() => ({}));
-    expect(body, 'expected key "auth_token" in response body').toHaveProperty("auth_token");
-    expect(body, 'expected key "status" in response body').toHaveProperty("status");
+
   });
 
-  test("login-bad-password-401 — wrong password is rejected", async ({ request }) => {
-    const res = await request.post("/users/v1/login", { headers: await authHeader("none"), data: {"username":"acme.ops","password":"wrong"} });
-    expect(res.status(), 'status code').toBe(401);
-    const body = await res.json().catch(() => ({}));
-    expect(body, 'expected key "status" in response body').toHaveProperty("status");
-    expect(body, 'expected key "message" in response body').toHaveProperty("message");
-  });
-
-  test("login-malformed-400 — missing password field is a malformed request", async ({ request }) => {
+  test("login-user-400 — missing required fields", async ({ request }) => {
     const res = await request.post("/users/v1/login", { headers: await authHeader("none"), data: {"username":"acme.ops"} });
     expect(res.status(), 'status code').toBe(400);
-    const body = await res.json().catch(() => ({}));
-    expect(body, 'expected key "status" in response body').toHaveProperty("status");
-    expect(body, 'expected key "message" in response body').toHaveProperty("message");
+
   });
 
-  test("refresh-valid-200 — a live token can be refreshed", async ({ request }) => {
+  test("login-user-401 — invalid credentials", async ({ request }) => {
+    const res = await request.post("/users/v1/login", { headers: await authHeader("none"), data: {"username":"acme.ops","password":"wrongpassword"} });
+    expect(res.status(), 'status code').toBe(401);
+
+  });
+
+  test("refresh-token-200 — exchanges a live token for a new one", async ({ request }) => {
     const res = await request.post("/users/v1/refresh", { headers: await authHeader("acme") });
     expect(res.status(), 'status code').toBe(200);
-    const body = await res.json().catch(() => ({}));
-    expect(body, 'expected key "auth_token" in response body').toHaveProperty("auth_token");
+
   });
 
-  test("refresh-invalid-token-401 — an invalid token cannot be refreshed", async ({ request }) => {
-    const res = await request.post("/users/v1/refresh", { headers: await authHeader("invalid") });
+  test("refresh-token-401 — unauthenticated", async ({ request }) => {
+    const res = await request.post("/users/v1/refresh", { headers: await authHeader("none") });
     expect(res.status(), 'status code').toBe(401);
-    const body = await res.json().catch(() => ({}));
-    expect(body, 'expected key "status" in response body').toHaveProperty("status");
-    expect(body, 'expected key "message" in response body').toHaveProperty("message");
+
   });
 
-  test("me-authenticated-200 — returns the authenticated account", async ({ request }) => {
+  test("me-200 — retrieves the authenticated account", async ({ request }) => {
     const res = await request.get("/me", { headers: await authHeader("acme") });
     expect(res.status(), 'status code').toBe(200);
-    const body = await res.json().catch(() => ({}));
-    expect(body, 'expected key "status" in response body').toHaveProperty("status");
-    expect(body, 'expected key "data" in response body').toHaveProperty("data");
+
   });
 
-  test("me-unauthenticated-401 — no token is rejected", async ({ request }) => {
+  test("me-401 — unauthenticated", async ({ request }) => {
     const res = await request.get("/me", { headers: await authHeader("none") });
     expect(res.status(), 'status code').toBe(401);
-    const body = await res.json().catch(() => ({}));
-    expect(body, 'expected key "status" in response body').toHaveProperty("status");
-    expect(body, 'expected key "message" in response body').toHaveProperty("message");
+
   });
 
-  test("get-user-by-username-200 — retrieves an existing account", async ({ request }) => {
+  test("get-by-username-200 — retrieves an account by username", async ({ request }) => {
     const res = await request.get("/users/v1/acme.ops", { headers: await authHeader("none") });
     expect(res.status(), 'status code').toBe(200);
-    const body = await res.json().catch(() => ({}));
-    expect(body, 'expected key "username" in response body').toHaveProperty("username");
-    expect(body, 'expected key "email" in response body').toHaveProperty("email");
+
   });
 
-  test("get-user-by-username-404 — unknown account is 404", async ({ request }) => {
+  test("get-by-username-404 — unknown account", async ({ request }) => {
     const res = await request.get("/users/v1/no.such.user", { headers: await authHeader("none") });
     expect(res.status(), 'status code').toBe(404);
-    const body = await res.json().catch(() => ({}));
-    expect(body, 'expected key "status" in response body').toHaveProperty("status");
-    expect(body, 'expected key "message" in response body').toHaveProperty("message");
+
   });
 
-  test("delete-user-unauthenticated-401 — deleting without a token is unauthorized", async ({ request }) => {
-    const res = await request.delete("/users/v1/newco.ops", { headers: await authHeader("none") });
+  test("delete-user-401 — unauthenticated", async ({ request }) => {
+    const res = await request.delete("/users/v1/acme.ops", { headers: await authHeader("none") });
     expect(res.status(), 'status code').toBe(401);
-    const body = await res.json().catch(() => ({}));
-    expect(body, 'expected key "status" in response body').toHaveProperty("status");
-    expect(body, 'expected key "message" in response body').toHaveProperty("message");
+
   });
 
-  test("update-email-204 — account owner updates its own email to the value the contract publishes as the example", async ({ request }) => {
-    const res = await request.put("/users/v1/suite.throwaway/email", { headers: await authHeader("throwaway"), data: {"email":"billing@acme-logistics.example"} });
+  test("delete-user-404 — unknown account", async ({ request }) => {
+    const res = await request.delete("/users/v1/no.such.user", { headers: await authHeader("admin") });
+    expect(res.status(), 'status code').toBe(404);
+
+  });
+
+  test("update-email-204 — updates the authenticated account's email", async ({ request }) => {
+    const res = await request.put("/users/v1/suite.throwaway/email", { headers: await authHeader("throwaway"), data: {"email":"newemail@example.com"} });
     expect(res.status(), 'status code').toBe(204);
 
   });
 
-  test("update-email-unauthenticated-401 — email update without a token is unauthorized", async ({ request }) => {
-    const res = await request.put("/users/v1/acme.ops/email", { headers: await authHeader("none"), data: {"email":"x@y.example"} });
-    expect(res.status(), 'status code').toBe(401);
-    const body = await res.json().catch(() => ({}));
-    expect(body, 'expected key "status" in response body').toHaveProperty("status");
-    expect(body, 'expected key "message" in response body').toHaveProperty("message");
+  test("update-email-400 — missing required fields", async ({ request }) => {
+    const res = await request.put("/users/v1/suite.throwaway/email", { headers: await authHeader("throwaway") });
+    expect(res.status(), 'status code').toBe(400);
+
   });
 
-  test("update-password-204 — account owner updates its own password (set to the same value, so the account stays usable)", async ({ request }) => {
+  test("update-email-401 — unauthenticated", async ({ request }) => {
+    const res = await request.put("/users/v1/acme.ops/email", { headers: await authHeader("none") });
+    expect(res.status(), 'status code').toBe(401);
+
+  });
+
+  test("update-password-204 — updates the authenticated account's password", async ({ request }) => {
     const res = await request.put("/users/v1/suite.throwaway/password", { headers: await authHeader("throwaway"), data: {"password":"SuiteThrowaway!2024"} });
     expect(res.status(), 'status code').toBe(204);
 
   });
 
-  test("update-password-unauthenticated-401 — password update without a token is unauthorized", async ({ request }) => {
-    const res = await request.put("/users/v1/acme.ops/password", { headers: await authHeader("none"), data: {"password":"x"} });
+  test("update-password-400 — missing required fields", async ({ request }) => {
+    const res = await request.put("/users/v1/suite.throwaway/password", { headers: await authHeader("throwaway") });
+    expect(res.status(), 'status code').toBe(400);
+
+  });
+
+  test("update-password-401 — unauthenticated", async ({ request }) => {
+    const res = await request.put("/users/v1/acme.ops/password", { headers: await authHeader("none") });
     expect(res.status(), 'status code').toBe(401);
-    const body = await res.json().catch(() => ({}));
-    expect(body, 'expected key "status" in response body').toHaveProperty("status");
-    expect(body, 'expected key "message" in response body').toHaveProperty("message");
+
   });
 });

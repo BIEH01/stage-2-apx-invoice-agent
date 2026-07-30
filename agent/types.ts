@@ -56,6 +56,19 @@ export interface RejectedCase {
   reasons: string[];
 }
 
+/** What one round-trip to the model produced, and what the validator said. */
+export interface GenerationAttempt {
+  /** Which contract tag this attempt was generating for. */
+  tag?: string;
+  attempt: number;
+  proposed: number;
+  /** How many of this attempt's cases survived validation. */
+  accepted: number;
+  /** How many were still invalid after this attempt. */
+  rejected: number;
+  rejectionReasons: string[];
+}
+
 export interface Manifest {
   generatedAt: string;
   model: string;
@@ -65,6 +78,17 @@ export interface Manifest {
   casesProposed: number;
   casesAccepted: number;
   casesRejected: number;
+  /**
+   * Per-attempt record. Present only for live generation — the offline
+   * renderer makes no model calls, so it has nothing to report here.
+   */
+  attempts?: GenerationAttempt[];
+  /**
+   * Tags whose generation could not be completed at all. Present so a partial
+   * run reads as partial: the operations in a failed tag show up in
+   * operationsUncovered, and this says why.
+   */
+  failedTags?: Array<{ tag: string; error: string }>;
   /** operationIds that ended up with at least one accepted case */
   operationsCovered: string[];
   /** operationIds with no accepted case (a coverage gap worth reporting) */

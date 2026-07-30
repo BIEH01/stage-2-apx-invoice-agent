@@ -1,1 +1,38 @@
-[]
+[
+  {
+    "case": {
+      "id": "delete-user-401",
+      "group": "users",
+      "operationId": "api_views.users.delete_user",
+      "method": "DELETE",
+      "path": "/users/v1/{username}",
+      "description": "unauthenticated delete request",
+      "auth": "none",
+      "expectedStatus": 401,
+      "pathParams": {
+        "username": "acme.ops"
+      }
+    },
+    "reasons": [
+      "duplicate id: delete-user-401"
+    ]
+  },
+  {
+    "case": {
+      "id": "delete-user-404",
+      "group": "users",
+      "operationId": "api_views.users.delete_user",
+      "method": "DELETE",
+      "path": "/users/v1/{username}",
+      "description": "delete non-existent account",
+      "auth": "admin",
+      "expectedStatus": 404,
+      "pathParams": {
+        "username": "no.such.user"
+      }
+    },
+    "reasons": [
+      "duplicate id: delete-user-404"
+    ]
+  }
+]
