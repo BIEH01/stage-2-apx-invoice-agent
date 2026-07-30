@@ -23,6 +23,7 @@ the property the exercise is built around and it does not hold.
 |---|---|
 | About the **service** | 6 (S1–S6) |
 | About **this suite** | 7 (B1–B7), all fixed; described because they shaped the result |
+| About the **exercise materials** | 1 (M1) |
 | Disclosed coverage gaps | 3 |
 
 ---
@@ -276,6 +277,67 @@ It resolved locally because Node walks up the directory tree to a parent
 `node_modules`; `package.json` never declared it. A clean clone would have failed
 on the first import. Caught by review, not by CI — worth recording, since it is
 the exact failure mode the "clean clone" requirement exists to prevent.
+
+---
+
+## Finding about the exercise materials
+
+Neither the service nor the suite. Reported separately because conflating it
+with either would be the same mistake this report is trying to avoid.
+
+### M1 — The provided image is arm64-only, so CI cannot be green on a default runner · **High, for the exercise**
+
+**Observed.** `apx-invoice-api-1.4.0.tar.gz` contains a single-platform image,
+not a multi-arch manifest:
+
+```bash
+docker image inspect apx-invoice-api:1.4.0 --format '{{.Os}}/{{.Architecture}}'
+# linux/arm64
+```
+
+GitHub's `ubuntu-latest` runners are amd64. The container is created, starts and
+dies immediately:
+
+```
+The requested image's platform (linux/arm64) does not match the detected host
+platform (linux/amd64/v3)
+container apx-invoice-api exited (255)
+```
+
+Run `30560048466`, step *"Stand the service up"*. The three steps before it —
+checkout, `shasum -a 256 -c SHA256SUMS`, `docker load` — all passed, so the
+archive ships and verifies correctly. It simply cannot execute there.
+
+**Why it matters.** The brief requires a workflow that "has to be green on a
+fresh runner, from a clean clone, with no local state and no secrets". With this
+artefact and the default runner that is not achievable by any suite, because
+nothing under test ever starts.
+
+**How this repository handles it.** `.github/workflows/ci.yml` runs the suite on
+a matrix of both architectures rather than picking one:
+
+| Leg | Runner | Mechanism |
+|---|---|---|
+| `arm64-native` | `ubuntu-24.04-arm` | native; free on public repositories |
+| `amd64-qemu` | `ubuntu-latest` | `docker/setup-qemu-action` binfmt emulation |
+
+`fail-fast: false`, so one architecture failing still reports the other. The
+emulated leg is included deliberately rather than as insurance: it is what
+anyone on an Intel machine or a stock CI image has to do, and it seemed worth
+proving instead of assuming.
+
+The readiness gate also changed for this. `docker compose up -d --wait` was
+replaced with `docker compose up -d` plus an explicit 120-second polling loop,
+because the compose healthcheck's ~55-second budget is generous natively and not
+obviously generous under emulation — and a healthcheck timeout would have been
+reported as "compose failed" rather than "the service was slow to start".
+
+**Note on how this was found.** Local runs never hit it: the development machine
+is Apple Silicon, so the image is native there. It surfaced only on a real
+runner. That is the same failure mode as B7 — *works here, breaks on a clean
+machine* — which is exactly what the brief's "we test this on a clean machine"
+is written to catch. Worth stating plainly that the exercise's own artefact has
+the defect its instructions are designed to expose.
 
 ---
 

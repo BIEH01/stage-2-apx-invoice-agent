@@ -13,6 +13,30 @@ name: api-tests
 #
 # The reasoning, and the classifier that draws the line, are in
 # scripts/check-run.ts.
+#
+# ---------------------------------------------------------------------------
+# Why this runs twice
+#
+# The image the exercise ships is arm64-only — a single-platform archive, not a
+# multi-arch manifest. On GitHub's default amd64 runner the container starts and
+# immediately dies:
+#
+#   The requested image's platform (linux/arm64) does not match the detected
+#   host platform (linux/amd64/v3)
+#   container apx-invoice-api exited (255)
+#
+# So `runs-on: ubuntu-latest` cannot satisfy "green on a fresh runner" with the
+# artefact as provided, no matter what the suite does. Two ways round it, and
+# this workflow takes both rather than picking one:
+#
+#   arm64 — a native ARM runner, free on public repositories. Fast, and the
+#           honest match for the artefact.
+#   amd64 — QEMU binfmt emulation on the default runner. Slower, but it is what
+#           anyone on an Intel machine or a stock CI image has to do, so it is
+#           worth proving rather than assuming.
+#
+# fail-fast is off: if one architecture breaks, the other still reports.
+# ---------------------------------------------------------------------------
 
 on:
   push:
@@ -21,8 +45,20 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+    name: suite (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64-native
+            runner: ubuntu-24.04-arm
+            emulated: false
+          - arch: amd64-qemu
+            runner: ubuntu-latest
+            emulated: true
+
     steps:
       # The service image is a plain 41 MB blob in the repo (see .gitattributes),
       # so a bare checkout is all CI needs — no LFS, no extra setup step.
@@ -33,27 +69,49 @@ jobs:
         working-directory: apx-invoice-api
         run: shasum -a 256 -c SHA256SUMS
 
+      # Registers the binfmt handlers that let an arm64 image run on an amd64
+      # host. Only needed on the emulated leg; on the ARM runner the image is
+      # native and this would be dead weight.
+      - name: Set up QEMU (emulated leg only)
+        if: matrix.emulated
+        uses: docker/setup-qemu-action@v3
+        with:
+          platforms: arm64
+
       - name: Load the service image
         run: |
           set -euo pipefail
           TAR=$(ls apx-invoice-api/apx-invoice-api-*.tar.gz | head -n1)
           echo "Loading image from $TAR"
           docker load < "$TAR"
+          docker image inspect apx-invoice-api:1.4.0 \
+            --format 'image platform: {{.Os}}/{{.Architecture}}'
+          echo "host platform: $(uname -m)"
 
+      # Deliberately no `--wait`. The compose healthcheck allows ~55s, which is
+      # ample natively and not obviously ample under emulation, and a healthcheck
+      # timeout would report as "compose failed" rather than "the service was
+      # slow". The explicit readiness loop below is the gate instead: one code
+      # path for both legs, and a failure that says what actually happened.
       - name: Stand the service up
         working-directory: apx-invoice-api
-        run: docker compose up -d --wait
+        run: docker compose up -d
 
-      - name: Confirm the service is reachable
+      - name: Wait for the service to answer
         run: |
           set -euo pipefail
-          for i in $(seq 1 20); do
+          for i in $(seq 1 60); do
             if curl -sf http://localhost:9080/ >/dev/null; then
-              echo "service is up"; curl -s http://localhost:9080/; echo; exit 0
+              echo "service is up after ${i} attempt(s)"
+              curl -s http://localhost:9080/; echo
+              exit 0
             fi
-            echo "waiting for service ($i)"; sleep 2
+            sleep 2
           done
-          echo "service did not become reachable"; exit 1
+          echo "service did not become reachable in 120s"
+          echo "--- container logs ---"
+          docker compose -f apx-invoice-api/docker-compose.yaml logs --no-color || true
+          exit 1
 
       - name: Set up Node
         uses: actions/setup-node@v4
@@ -84,11 +142,16 @@ jobs:
       - name: Gate on suite health, publish findings
         run: npx tsx scripts/check-run.ts test-results/results.json
 
+      - name: Service logs on failure
+        if: failure()
+        working-directory: apx-invoice-api
+        run: docker compose logs --no-color || true
+
       - name: Publish the HTML report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.arch }}
           path: playwright-report/
           retention-days: 14
 
@@ -96,7 +159,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: results-json
+          name: results-json-${{ matrix.arch }}
           path: test-results/results.json
           retention-days: 14
 

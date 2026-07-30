@@ -251,6 +251,13 @@ duplicate username and a duplicate invoice reference. The analysis lives in
   `internal_note` is a security property, not a status code the model can derive
   from the contract. It is authored by hand and asserted to the contract's
   requirement, so a leak shows up as a failing test, not a passing one.
+- **Why CI runs on two architectures.** The image the exercise ships is
+  arm64-only, so it cannot start on GitHub's default amd64 runner — the
+  container is created and exits 255 before any test runs. CI therefore runs the
+  suite natively on `ubuntu-24.04-arm` *and* under QEMU emulation on
+  `ubuntu-latest`, with `fail-fast: false`. The emulated leg is there because it
+  is what anyone on an Intel machine has to do, which seemed worth proving
+  rather than assuming. Details in [`REPORT.md`](REPORT.md) §M1.
 - **What CI is allowed to be red about.** A failing assertion is a finding about
   the service and is published, not fatal. A harness error means the suite could
   not do its job, and that is fatal. `scripts/check-run.ts` draws the line.
