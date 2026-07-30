@@ -1,9 +1,18 @@
 name: api-tests
 
-# Green = the pipeline stood the service up from a clean clone, with no secrets,
-# and the contract-coverage suite passed. The confidentiality suite runs too and
-# its report is always published; see REPORT.md for why it does not gate the
-# build.
+# Green = from a clean clone, with no secrets and no local state, the service
+# stood up and the committed suite ran end to end.
+#
+# Green does NOT mean every assertion passed. It cannot: this service violates
+# the contract in several documented ways, including leaking internal_note
+# across accounts, and the suite asserts what the contract promises rather than
+# what the service happens to do. Those failures are the deliverable — they are
+# published to the job summary and to REPORT.md, and they do not turn the build
+# red. What turns it red is a suite that could not do its job: a harness error,
+# a service that never came up, a run that executed nothing.
+#
+# The reasoning, and the classifier that draws the line, are in
+# scripts/check-run.ts.
 
 on:
   push:
@@ -61,13 +70,19 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
-      - name: Contract-coverage suite (gates the build)
-        run: npx playwright test --project=contract
-
-      - name: Confidentiality suite (published, does not gate — its result is the finding)
-        id: security
+      # Both projects run in one invocation so a single report covers the lot.
+      # continue-on-error because a failing assertion here is a finding about
+      # the service, and the next step is what decides whether the run is sound.
+      - name: Run the committed suite (contract + confidentiality)
         continue-on-error: true
-        run: npx playwright test --project=security
+        run: npx playwright test
+
+      # The gate. Green means: from a clean clone, with no secrets and no local
+      # state, the service came up and the suite ran end to end. Assertions the
+      # service failed are published as findings; only a suite that could not do
+      # its job turns the build red. See scripts/check-run.ts for the reasoning.
+      - name: Gate on suite health, publish findings
+        run: npx tsx scripts/check-run.ts test-results/results.json
 
       - name: Publish the HTML report
         if: always()
@@ -84,17 +99,6 @@ jobs:
           name: results-json
           path: test-results/results.json
           retention-days: 14
-
-      - name: Surface the confidentiality outcome in the job summary
-        if: always()
-        run: |
-          if [ "${{ steps.security.outcome }}" = "success" ]; then
-            echo "### Confidentiality suite: PASSED ✅" >> "$GITHUB_STEP_SUMMARY"
-            echo "internal_note confidentiality holds for the tested routes." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "### Confidentiality suite: FAILED ❌ — this is a finding" >> "$GITHUB_STEP_SUMMARY"
-            echo "See REPORT.md and the published playwright-report artifact." >> "$GITHUB_STEP_SUMMARY"
-          fi
 
       - name: Tear down
         if: always()

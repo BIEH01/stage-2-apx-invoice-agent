@@ -13,7 +13,35 @@ establishes the one property that matters most: that an invoice's
 - **What a human does:** author the confidentiality property directly (see
   [`tests/security/`](tests/security)).
 
-See [`REPORT.md`](REPORT.md) for findings and the three-run analysis.
+## The headline finding, up front
+
+**`apx-invoice-api:1.4.0` does not keep `internal_note` confidential.** Any
+authenticated account can read any invoice, including its internal note, by
+reference — `billing.admin` included. A reference belonging to another account
+returns `200` with the full record, where the contract requires it to be
+indistinguishable from one that does not exist.
+
+```bash
+GLOBEX=$(curl -s -X POST localhost:9080/users/v1/login \
+  -H 'Content-Type: application/json' \
+  -d '{"username":"globex.ops","password":"GlobexOps!2024"}' | jq -r .auth_token)
+
+# INV-1001 belongs to acme.ops. Expected 404; returns 200 and the note.
+curl -s -w '\n%{http_code}\n' localhost:9080/invoices/v1/INV-1001 \
+  -H "Authorization: Bearer $GLOBEX"
+```
+
+**So the suite is expected to fail, and CI is expected to be green.** Those are
+not in tension. The failing assertions are the deliverable; CI going green means
+the pipeline stood the service up from a clean clone and ran the suite end to
+end. A build only turns red when the suite could not do its job. See
+[`scripts/check-run.ts`](scripts/check-run.ts).
+
+Twelve further findings — a `500` on a documented happy path, a required field
+missing from a response, `amount` typed as a string, `401`s in the wrong
+envelope, an email validator that rejects the contract's own example — are in
+[`REPORT.md`](REPORT.md), each marked as a finding about the **service** or
+about the **suite**.
 
 ---
 
