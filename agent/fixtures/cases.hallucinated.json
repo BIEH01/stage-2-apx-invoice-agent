@@ -1,5 +1,5 @@
 {
-  "_comment": "A deliberately-bad case set. Every case here is the kind of thing an LLM might emit and that must be dropped. `npm run validate:demo` runs it through the real validator and prints why each was rejected. This is the answer to 'what do you do when the model invents an endpoint or a status the contract does not mention'.",
+  "_comment": "A deliberately-bad case set. Every case here is the kind of thing an LLM might emit and that must be dropped. `npm run validate:demo` runs it through the real validator and prints why each was rejected. This is the answer to 'what do you do when the model invents an endpoint or a status the contract does not mention'. Note that the last two bad cases are NOT hallucinations — both are perfectly valid against the contract, and both are destructive to the suite. Contract-validity and run-safety are different questions, and the validator has to answer both.",
   "cases": [
     {
       "id": "hallucinated-endpoint",
@@ -53,6 +53,29 @@
       "description": "templated path with no value supplied",
       "auth": "none",
       "expectedStatus": 200
+    },
+    {
+      "id": "mid-run-database-reset",
+      "group": "service",
+      "operationId": "api_views.main.populate_db",
+      "method": "GET",
+      "path": "/createdb",
+      "description": "documented operation that is destructive to the suite: reseeds the DB while later test files are still to run",
+      "auth": "none",
+      "expectedStatus": 200,
+      "assertBodyContains": ["message"]
+    },
+    {
+      "id": "mutates-seed-account-password",
+      "group": "users",
+      "operationId": "api_views.users.update_password",
+      "method": "PUT",
+      "path": "/users/v1/{username}/password",
+      "description": "rewrites the password of an account the harness logs in as, breaking every later login in the run",
+      "auth": "acme",
+      "pathParams": { "username": "acme.ops" },
+      "body": { "password": "AcmeOps!2025" },
+      "expectedStatus": 204
     },
     {
       "id": "valid-control-case",

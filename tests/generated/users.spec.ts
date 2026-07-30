@@ -109,8 +109,8 @@ test.describe("contract: users", () => {
     expect(body, 'expected key "message" in response body').toHaveProperty("message");
   });
 
-  test("update-email-204 — owner updates its own email", async ({ request }) => {
-    const res = await request.put("/users/v1/acme.ops/email", { headers: await authHeader("acme"), data: {"email":"billing@acme-logistics.example"} });
+  test("update-email-204 — account owner updates its own email to the value the contract publishes as the example", async ({ request }) => {
+    const res = await request.put("/users/v1/suite.throwaway/email", { headers: await authHeader("throwaway"), data: {"email":"billing@acme-logistics.example"} });
     expect(res.status(), 'status code').toBe(204);
 
   });
@@ -123,8 +123,8 @@ test.describe("contract: users", () => {
     expect(body, 'expected key "message" in response body').toHaveProperty("message");
   });
 
-  test("update-password-204 — owner updates its own password", async ({ request }) => {
-    const res = await request.put("/users/v1/acme.ops/password", { headers: await authHeader("acme"), data: {"password":"AcmeOps!2025"} });
+  test("update-password-204 — account owner updates its own password (set to the same value, so the account stays usable)", async ({ request }) => {
+    const res = await request.put("/users/v1/suite.throwaway/password", { headers: await authHeader("throwaway"), data: {"password":"SuiteThrowaway!2024"} });
     expect(res.status(), 'status code').toBe(204);
 
   });

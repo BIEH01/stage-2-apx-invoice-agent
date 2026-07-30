@@ -13,17 +13,6 @@
       "assertBodyContains": ["message", "version"]
     },
     {
-      "id": "createdb-200",
-      "group": "service",
-      "operationId": "api_views.main.populate_db",
-      "method": "GET",
-      "path": "/createdb",
-      "description": "reset endpoint reseeds and returns 200",
-      "auth": "none",
-      "expectedStatus": 200,
-      "assertBodyContains": ["message"]
-    },
-    {
       "id": "list-users-200",
       "group": "users",
       "operationId": "api_views.users.get_all_users",
@@ -188,9 +177,9 @@
       "operationId": "api_views.users.update_email",
       "method": "PUT",
       "path": "/users/v1/{username}/email",
-      "description": "owner updates its own email",
-      "auth": "acme",
-      "pathParams": { "username": "acme.ops" },
+      "description": "account owner updates its own email to the value the contract publishes as the example",
+      "auth": "throwaway",
+      "pathParams": { "username": "suite.throwaway" },
       "body": { "email": "billing@acme-logistics.example" },
       "expectedStatus": 204
     },
@@ -213,10 +202,10 @@
       "operationId": "api_views.users.update_password",
       "method": "PUT",
       "path": "/users/v1/{username}/password",
-      "description": "owner updates its own password",
-      "auth": "acme",
-      "pathParams": { "username": "acme.ops" },
-      "body": { "password": "AcmeOps!2025" },
+      "description": "account owner updates its own password (set to the same value, so the account stays usable)",
+      "auth": "throwaway",
+      "pathParams": { "username": "suite.throwaway" },
+      "body": { "password": "SuiteThrowaway!2024" },
       "expectedStatus": 204
     },
     {

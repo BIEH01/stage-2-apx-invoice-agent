@@ -1,5 +1,5 @@
 import { request as pwRequest } from "@playwright/test";
-import { BASE_URL, warmTokens } from "./client.ts";
+import { BASE_URL, registerThrowawayAccount, warmTokens } from "./client.ts";
 
 /**
  * Runs once before the whole suite.
@@ -8,7 +8,11 @@ import { BASE_URL, warmTokens } from "./client.ts";
  *    `playwright test` invocation starts from the same known point. This is
  *    what makes the three required runs directly comparable: run N does not
  *    inherit invoices created by run N-1.
- * 2. Log in as all three seed accounts once. This does NOT prime anything the
+ * 2. Register `suite.throwaway`. The reseed above deletes it, so this has to
+ *    come after. It is the only account generated cases may point a password
+ *    or email change at; pointing one at a seed account instead poisons every
+ *    later login in the run.
+ * 3. Log in as every account once. This does NOT prime anything the
  *    tests use — globalSetup runs in the main process and tests run in
  *    workers, so nothing cached here is visible to them (that mistaken
  *    assumption is exactly what broke the previous version of this suite).
@@ -26,6 +30,9 @@ export default async function globalSetup() {
   }
   await ctx.dispose();
 
+  await registerThrowawayAccount();
   await warmTokens();
-  console.log("[global-setup] database reseeded and tokens warmed");
+  console.log(
+    "[global-setup] database reseeded, throwaway account registered, credentials checked",
+  );
 }

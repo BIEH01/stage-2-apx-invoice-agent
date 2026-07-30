@@ -7,7 +7,30 @@ const VALID_ACTORS: AuthActor[] = [
   "globex",
   "admin",
   "invalid",
+  "throwaway",
 ];
+
+/** The account credential-mutating cases are required to target. */
+const THROWAWAY_USERNAME = "suite.throwaway";
+
+/**
+ * Accounts the harness itself authenticates as (see tests/helpers/client.ts).
+ * Their credentials are fixed, so a case that mutates one poisons every later
+ * login in the same run.
+ */
+const SEED_USERNAMES = new Set(["acme.ops", "globex.ops", "billing.admin"]);
+
+/** Operations that rewrite the credentials of whatever account they target. */
+const CREDENTIAL_MUTATING_PATHS = new Set([
+  "/users/v1/{username}/password",
+  "/users/v1/{username}/email",
+]);
+
+/**
+ * Reset endpoint. Legitimate to call once, from global setup — never from
+ * inside a test, where it wipes state the rest of the run depends on.
+ */
+const RESET_PATH = "/createdb";
 
 /**
  * The gate between "what the model said" and "what we are willing to run".
@@ -89,6 +112,54 @@ export function validateCases(
     // 6. Auth actor must be one we know how to produce.
     if (!VALID_ACTORS.includes(c.auth)) {
       reasons.push(`unknown auth actor: ${String(c.auth)}`);
+    }
+
+    // 6a. Order-safety: reject anything that resets the database mid-run.
+    //     /createdb is a documented operation, so rules 2 and 3 wave it through
+    //     — it is legitimate against the contract and destructive against the
+    //     suite. Global setup calls it exactly once, before any test file runs.
+    if (c.path === RESET_PATH) {
+      reasons.push(
+        "calls GET /createdb, which reseeds the database mid-run and wipes " +
+          "state later test files depend on (global setup already resets once)",
+      );
+    }
+
+    // 6b. Order-safety: reject anything that rewrites a seed account's
+    //     credentials. The harness logs in as these accounts with fixed
+    //     passwords, so mutating one turns every later login into a 401 that
+    //     reads like a service bug. Cover these operations against a throwaway
+    //     account the case registers itself.
+    //     Only cases that would actually succeed are blocked. A case with
+    //     auth "none" or "invalid" is a negative test asserting 401 — it
+    //     mutates nothing and is worth keeping.
+    //
+    //     Both the actor AND the path have to be the throwaway. The contract
+    //     says these operations update "the account the token belongs to",
+    //     which leaves it open whether the {username} in the path is honoured
+    //     at all; requiring both means the case is safe either way.
+    const mutatesCredentials =
+      CREDENTIAL_MUTATING_PATHS.has(c.path) &&
+      c.auth !== "none" &&
+      c.auth !== "invalid";
+
+    if (mutatesCredentials) {
+      const target = c.pathParams?.username;
+      if (target && SEED_USERNAMES.has(target)) {
+        reasons.push(
+          `mutates the credentials of seed account "${target}" via ` +
+            `${c.method} ${c.path}; the harness authenticates as that account, ` +
+            `so later logins in the same run would fail. Target ` +
+            `"${THROWAWAY_USERNAME}" with auth "throwaway" instead`,
+        );
+      } else if (target !== THROWAWAY_USERNAME || c.auth !== "throwaway") {
+        reasons.push(
+          `credential-mutating case must target "${THROWAWAY_USERNAME}" with ` +
+            `auth "throwaway" (got username "${String(target)}", auth ` +
+            `"${String(c.auth)}"); that is the only account the harness ` +
+            "registers for this purpose",
+        );
+      }
     }
 
     // 7. De-duplicate by id.

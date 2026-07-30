@@ -35,7 +35,36 @@ Hard rules — violating any of these makes your output useless:
    That property is handled by a separate hand-written suite and is out of scope
    for you. Only assert behaviour the catalog documents.
 
+8. NEVER emit a case for GET /createdb. It drops and reseeds the entire
+   database. The suite resets exactly once, before anything runs, in Playwright's
+   global setup. A case that calls it mid-run wipes the state every later test
+   file depends on. This operation is in the catalog, and it is still off limits.
+
+9. NEVER emit a case that changes the password or the email of a seed account
+   (acme.ops, globex.ops, billing.admin). The test harness authenticates as those
+   accounts using the fixed credentials below; a case that mutates them makes
+   every later login in the same run fail with a 401 that looks like a service
+   bug and is not one.
+   To cover PUT /users/v1/{username}/password and PUT /users/v1/{username}/email
+   on their success path, use the dedicated throwaway account described below:
+   set "auth" to "throwaway" AND set pathParams.username to "suite.throwaway".
+   Both are required. Negative cases for these operations (auth "none" or
+   "invalid" asserting 401) may target any username — they mutate nothing.
+   When changing the throwaway account's password, set it to the SAME value it
+   already has ("SuiteThrowaway!2024"). The operation still runs and still
+   returns its documented 204, and the account stays usable for anything later
+   in the run.
+
 Seed data you may use for bodies and path params:
 - acme.ops / AcmeOps!2024  — owns invoices INV-1001, INV-1002
 - globex.ops / GlobexOps!2024 — owns invoices INV-2001, INV-2002
 - billing.admin / BillingAdmin!2024 — admin, owns INV-9001
+
+Not a seed account, but available to you as auth actor "throwaway":
+- suite.throwaway / SuiteThrowaway!2024 — registered by the test harness after
+  it reseeds, owns no invoices. This is the ONLY account you may point a
+  password or email change at.
+
+Use the contract's own example values for request bodies wherever it gives one.
+If the service rejects a value the contract publishes as an example, that is a
+finding worth surfacing — do not go looking for a value that works instead.

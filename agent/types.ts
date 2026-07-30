@@ -12,7 +12,15 @@ export type AuthActor =
   | "acme" // Bearer token for acme.ops
   | "globex" // Bearer token for globex.ops
   | "admin" // Bearer token for billing.admin
-  | "invalid"; // a syntactically-plausible but bogus token
+  | "invalid" // a syntactically-plausible but bogus token
+  /**
+   * Bearer token for suite.throwaway, an account global setup registers after
+   * reseeding. It exists so the credential-mutating operations
+   * (PUT .../password, PUT .../email) can be covered against an account nobody
+   * else authenticates as. Mutating a seed account instead breaks every later
+   * login in the same run — see validate.ts rule 6b.
+   */
+  | "throwaway";
 
 export interface TestCase {
   /** kebab-case unique id, e.g. "login-valid-credentials" */

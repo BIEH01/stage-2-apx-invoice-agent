@@ -10,7 +10,14 @@ const CREDENTIALS: Record<
   acme: { username: "acme.ops", password: "AcmeOps!2024" },
   globex: { username: "globex.ops", password: "GlobexOps!2024" },
   admin: { username: "billing.admin", password: "BillingAdmin!2024" },
+  // Not a seed account. Global setup registers it after reseeding, purely so
+  // the credential-mutating operations have a target that nothing else
+  // authenticates as. See registerThrowawayAccount below.
+  throwaway: { username: "suite.throwaway", password: "SuiteThrowaway!2024" },
 };
+
+/** The one account generated cases are allowed to mutate credentials on. */
+export const THROWAWAY = CREDENTIALS.throwaway;
 
 // A syntactically-plausible JWT that the service has never issued.
 const INVALID_TOKEN =
@@ -72,6 +79,41 @@ export async function authHeader(
  * still match the service, so a credentials drift fails once up front instead
  * of as a confusing cascade of 401s spread across the suite.
  */
+/**
+ * Registers `suite.throwaway` so credential-mutating cases have somewhere safe
+ * to point. Called from global setup, straight after the reseed that removes it.
+ *
+ * A 400 is tolerated: the contract documents it for "username already taken",
+ * which is the harmless case where a previous run left the account behind and
+ * the reseed did not run. Any other status is a genuine problem and throws.
+ */
+export async function registerThrowawayAccount(): Promise<void> {
+  const ctx = await pwRequest.newContext({ baseURL: BASE_URL });
+  const res = await ctx.post("/users/v1/register", {
+    headers: { "Content-Type": "application/json" },
+    data: {
+      username: THROWAWAY.username,
+      password: THROWAWAY.password,
+      // Deliberately hyphen-free. The service rejects addresses containing a
+      // hyphen with 400 "Please Provide a valid email address" — including
+      // `billing@acme-logistics.example`, the value its own contract publishes
+      // as the example for the email endpoint, and the same shape as its own
+      // seeded addresses. That is a service finding (REPORT.md), not something
+      // this helper should be papering over; the workaround lives here only
+      // because global setup has to succeed for any test to run at all.
+      email: "throwaway@suitetmp.example",
+    },
+  });
+  const status = res.status();
+  const text = await res.text();
+  await ctx.dispose();
+  if (status !== 200 && status !== 400) {
+    throw new Error(
+      `could not register ${THROWAWAY.username}: ${status} ${text}`,
+    );
+  }
+}
+
 export async function warmTokens(): Promise<void> {
   await Promise.all(
     (Object.keys(CREDENTIALS) as (keyof typeof CREDENTIALS)[]).map(loginToken),
