@@ -22,11 +22,23 @@ import { BASE_URL, registerThrowawayAccount, warmTokens } from "./client.ts";
  */
 export default async function globalSetup() {
   const ctx = await pwRequest.newContext({ baseURL: BASE_URL });
-  const res = await ctx.get("/createdb");
-  if (res.status() !== 200) {
-    const text = await res.text();
-    await ctx.dispose();
-    throw new Error(`createdb failed with ${res.status()}: ${text}`);
+
+  // SKIP_RESET=1 runs the suite against whatever the previous run left behind.
+  // Not for normal use — it exists so the claim in REPORT.md that the reset is
+  // what makes three consecutive runs identical can be checked rather than
+  // taken on trust. Run it twice with this set and the second run diverges.
+  if (process.env.SKIP_RESET === "1") {
+    console.log(
+      "[global-setup] SKIP_RESET=1 — not reseeding. State carries over from " +
+        "the previous run; divergence from here is expected and is the point.",
+    );
+  } else {
+    const res = await ctx.get("/createdb");
+    if (res.status() !== 200) {
+      const text = await res.text();
+      await ctx.dispose();
+      throw new Error(`createdb failed with ${res.status()}: ${text}`);
+    }
   }
   await ctx.dispose();
 

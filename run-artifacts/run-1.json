@@ -1,0 +1,1817 @@
+{
+  "config": {
+    "argv": [
+      "/Users/jorgegarcia/.nvm/versions/node/v24.18.1/bin/node",
+      "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/node_modules/.bin/playwright",
+      "test"
+    ],
+    "configFile": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/playwright.config.ts",
+    "rootDir": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/helpers/global-setup.ts",
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "contract",
+        "name": "contract",
+        "testDir": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/generated\\/.*\\.spec\\.ts/"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "security",
+        "name": "security",
+        "testDir": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "/security\\/.*\\.spec\\.ts/"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "html",
+        {
+          "open": "never",
+          "outputFolder": "playwright-report"
+        }
+      ],
+      [
+        "json",
+        {
+          "outputFile": "test-results/results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.62.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "generated/invoices.spec.ts",
+      "file": "generated/invoices.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "contract: invoices",
+          "file": "generated/invoices.spec.ts",
+          "line": 9,
+          "column": 6,
+          "specs": [
+            {
+              "title": "get-all-invoices-200 — retrieve all invoices",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "contract",
+                  "projectName": "contract",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 31,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-30T15:25:54.012Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "c1d320142286879b79ac-81f63f6c8f68cce30859",
+              "file": "generated/invoices.spec.ts",
+              "line": 11,
+              "column": 3
+            },
+            {
+              "title": "add-new-invoice-200 — add new invoice",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "contract",
+                  "projectName": "contract",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 22,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-30T15:25:54.053Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "c1d320142286879b79ac-dc6f51dab8be236f1b97",
+              "file": "generated/invoices.spec.ts",
+              "line": 17,
+              "column": 3
+            },
+            {
+              "title": "add-new-invoice-401 — add new invoice without auth",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "contract",
+                  "projectName": "contract",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 6,
+                      "error": {
+                        "message": "Error: response does not match the contract's schema for api_views.invoices.add_new_invoice 401\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 4\u001b[39m\n\n\u001b[32m- <a body matching the contract>\u001b[39m\n\u001b[31m+ {\"detail\":\"No authorization token provided\",\"status\":401,\"title\":\"Unauthorized\",\"type\":\"about:blank\"}\u001b[39m\n\u001b[31m+   (root) must have required property 'message'\u001b[39m\n\u001b[31m+   /status must be string\u001b[39m\n\u001b[31m+   /status must be equal to one of the allowed values\u001b[39m",
+                        "stack": "Error: response does not match the contract's schema for api_views.invoices.add_new_invoice 401\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 4\u001b[39m\n\n\u001b[32m- <a body matching the contract>\u001b[39m\n\u001b[31m+ {\"detail\":\"No authorization token provided\",\"status\":401,\"title\":\"Unauthorized\",\"type\":\"about:blank\"}\u001b[39m\n\u001b[31m+   (root) must have required property 'message'\u001b[39m\n\u001b[31m+   /status must be string\u001b[39m\n\u001b[31m+   /status must be equal to one of the allowed values\u001b[39m\n    at expectContractShape (/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/helpers/contract.ts:96:7)\n    at /Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/generated/invoices.spec.ts:26:5",
+                        "location": {
+                          "file": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/helpers/contract.ts",
+                          "column": 7,
+                          "line": 96
+                        },
+                        "snippet": "   at helpers/contract.ts:96\n\n  94 |       `${JSON.stringify(body)}\\n${problems}`,\n  95 |       `response does not match the contract's schema for ${operationId} ${status}`,\n> 96 |     ).toBe(\"<a body matching the contract>\");\n     |       ^\n  97 |   }\n  98 | }\n  99 |"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/helpers/contract.ts",
+                            "column": 7,
+                            "line": 96
+                          },
+                          "message": "Error: response does not match the contract's schema for api_views.invoices.add_new_invoice 401\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 4\u001b[39m\n\n\u001b[32m- <a body matching the contract>\u001b[39m\n\u001b[31m+ {\"detail\":\"No authorization token provided\",\"status\":401,\"title\":\"Unauthorized\",\"type\":\"about:blank\"}\u001b[39m\n\u001b[31m+   (root) must have required property 'message'\u001b[39m\n\u001b[31m+   /status must be string\u001b[39m\n\u001b[31m+   /status must be equal to one of the allowed values\u001b[39m\n\n   at helpers/contract.ts:96\n\n  94 |       `${JSON.stringify(body)}\\n${problems}`,\n  95 |       `response does not match the contract's schema for ${operationId} ${status}`,\n> 96 |     ).toBe(\"<a body matching the contract>\");\n     |       ^\n  97 |   }\n  98 | }\n  99 |\n    at expectContractShape (/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/helpers/contract.ts:96:7)\n    at /Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/generated/invoices.spec.ts:26:5"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-30T15:25:54.080Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/test-results/generated-invoices-contrac-2e199-dd-new-invoice-without-auth-contract/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/helpers/contract.ts",
+                        "column": 7,
+                        "line": 96
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "c1d320142286879b79ac-15bfa78d92189acd1e66",
+              "file": "generated/invoices.spec.ts",
+              "line": 23,
+              "column": 3
+            },
+            {
+              "title": "add-new-invoice-400 — add new invoice with missing fields",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "contract",
+                  "projectName": "contract",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 40,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-30T15:25:54.252Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "c1d320142286879b79ac-22b7048f2b7fb46ff5d8",
+              "file": "generated/invoices.spec.ts",
+              "line": 29,
+              "column": 3
+            },
+            {
+              "title": "get-by-ref-200 — get invoice by ref",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "contract",
+                  "projectName": "contract",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 11,
+                      "error": {
+                        "message": "Error: response does not match the contract's schema for api_views.invoices.get_by_ref 200\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 3\u001b[39m\n\n\u001b[32m- <a body matching the contract>\u001b[39m\n\u001b[31m+ {\"amount\":\"15300.00\",\"internal_note\":\"Net-30 agreed verbally with A. Ruiz; contract amendment still unsigned.\",\"invoice_ref\":\"INV-1001\",\"owner\":\"acme.ops\"}\u001b[39m\n\u001b[31m+   (root) must have required property 'status'\u001b[39m\n\u001b[31m+   /amount must be number\u001b[39m",
+                        "stack": "Error: response does not match the contract's schema for api_views.invoices.get_by_ref 200\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 3\u001b[39m\n\n\u001b[32m- <a body matching the contract>\u001b[39m\n\u001b[31m+ {\"amount\":\"15300.00\",\"internal_note\":\"Net-30 agreed verbally with A. Ruiz; contract amendment still unsigned.\",\"invoice_ref\":\"INV-1001\",\"owner\":\"acme.ops\"}\u001b[39m\n\u001b[31m+   (root) must have required property 'status'\u001b[39m\n\u001b[31m+   /amount must be number\u001b[39m\n    at expectContractShape (/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/helpers/contract.ts:96:7)\n    at /Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/generated/invoices.spec.ts:38:5",
+                        "location": {
+                          "file": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/helpers/contract.ts",
+                          "column": 7,
+                          "line": 96
+                        },
+                        "snippet": "   at helpers/contract.ts:96\n\n  94 |       `${JSON.stringify(body)}\\n${problems}`,\n  95 |       `response does not match the contract's schema for ${operationId} ${status}`,\n> 96 |     ).toBe(\"<a body matching the contract>\");\n     |       ^\n  97 |   }\n  98 | }\n  99 |"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/helpers/contract.ts",
+                            "column": 7,
+                            "line": 96
+                          },
+                          "message": "Error: response does not match the contract's schema for api_views.invoices.get_by_ref 200\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 3\u001b[39m\n\n\u001b[32m- <a body matching the contract>\u001b[39m\n\u001b[31m+ {\"amount\":\"15300.00\",\"internal_note\":\"Net-30 agreed verbally with A. Ruiz; contract amendment still unsigned.\",\"invoice_ref\":\"INV-1001\",\"owner\":\"acme.ops\"}\u001b[39m\n\u001b[31m+   (root) must have required property 'status'\u001b[39m\n\u001b[31m+   /amount must be number\u001b[39m\n\n   at helpers/contract.ts:96\n\n  94 |       `${JSON.stringify(body)}\\n${problems}`,\n  95 |       `response does not match the contract's schema for ${operationId} ${status}`,\n> 96 |     ).toBe(\"<a body matching the contract>\");\n     |       ^\n  97 |   }\n  98 | }\n  99 |\n    at expectContractShape (/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/helpers/contract.ts:96:7)\n    at /Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/generated/invoices.spec.ts:38:5"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-30T15:25:54.303Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/test-results/generated-invoices-contrac-a9306-ef-200-—-get-invoice-by-ref-contract/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/helpers/contract.ts",
+                        "column": 7,
+                        "line": 96
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "c1d320142286879b79ac-7f0d79afe28108fb3cf5",
+              "file": "generated/invoices.spec.ts",
+              "line": 35,
+              "column": 3
+            },
+            {
+              "title": "get-by-ref-401 — get invoice by ref without auth",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "contract",
+                  "projectName": "contract",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 33,
+                      "error": {
+                        "message": "Error: response does not match the contract's schema for api_views.invoices.get_by_ref 401\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 4\u001b[39m\n\n\u001b[32m- <a body matching the contract>\u001b[39m\n\u001b[31m+ {\"detail\":\"No authorization token provided\",\"status\":401,\"title\":\"Unauthorized\",\"type\":\"about:blank\"}\u001b[39m\n\u001b[31m+   (root) must have required property 'message'\u001b[39m\n\u001b[31m+   /status must be string\u001b[39m\n\u001b[31m+   /status must be equal to one of the allowed values\u001b[39m",
+                        "stack": "Error: response does not match the contract's schema for api_views.invoices.get_by_ref 401\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 4\u001b[39m\n\n\u001b[32m- <a body matching the contract>\u001b[39m\n\u001b[31m+ {\"detail\":\"No authorization token provided\",\"status\":401,\"title\":\"Unauthorized\",\"type\":\"about:blank\"}\u001b[39m\n\u001b[31m+   (root) must have required property 'message'\u001b[39m\n\u001b[31m+   /status must be string\u001b[39m\n\u001b[31m+   /status must be equal to one of the allowed values\u001b[39m\n    at expectContractShape (/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/helpers/contract.ts:96:7)\n    at /Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/generated/invoices.spec.ts:44:5",
+                        "location": {
+                          "file": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/helpers/contract.ts",
+                          "column": 7,
+                          "line": 96
+                        },
+                        "snippet": "   at helpers/contract.ts:96\n\n  94 |       `${JSON.stringify(body)}\\n${problems}`,\n  95 |       `response does not match the contract's schema for ${operationId} ${status}`,\n> 96 |     ).toBe(\"<a body matching the contract>\");\n     |       ^\n  97 |   }\n  98 | }\n  99 |"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/helpers/contract.ts",
+                            "column": 7,
+                            "line": 96
+                          },
+                          "message": "Error: response does not match the contract's schema for api_views.invoices.get_by_ref 401\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 4\u001b[39m\n\n\u001b[32m- <a body matching the contract>\u001b[39m\n\u001b[31m+ {\"detail\":\"No authorization token provided\",\"status\":401,\"title\":\"Unauthorized\",\"type\":\"about:blank\"}\u001b[39m\n\u001b[31m+   (root) must have required property 'message'\u001b[39m\n\u001b[31m+   /status must be string\u001b[39m\n\u001b[31m+   /status must be equal to one of the allowed values\u001b[39m\n\n   at helpers/contract.ts:96\n\n  94 |       `${JSON.stringify(body)}\\n${problems}`,\n  95 |       `response does not match the contract's schema for ${operationId} ${status}`,\n> 96 |     ).toBe(\"<a body matching the contract>\");\n     |       ^\n  97 |   }\n  98 | }\n  99 |\n    at expectContractShape (/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/helpers/contract.ts:96:7)\n    at /Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/generated/invoices.spec.ts:44:5"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-30T15:25:54.480Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/test-results/generated-invoices-contrac-6f027-invoice-by-ref-without-auth-contract/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/helpers/contract.ts",
+                        "column": 7,
+                        "line": 96
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "c1d320142286879b79ac-ce7c5efc99c026533f5f",
+              "file": "generated/invoices.spec.ts",
+              "line": 41,
+              "column": 3
+            },
+            {
+              "title": "get-by-ref-404 — get non-existent invoice by ref",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "contract",
+                  "projectName": "contract",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 39,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-30T15:25:54.690Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "c1d320142286879b79ac-e46d9f51bb0b94bd3d7b",
+              "file": "generated/invoices.spec.ts",
+              "line": 47,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "generated/service.spec.ts",
+      "file": "generated/service.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "contract: service",
+          "file": "generated/service.spec.ts",
+          "line": 9,
+          "column": 6,
+          "specs": [
+            {
+              "title": "get-service-banner-200 — service banner is returned",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "contract",
+                  "projectName": "contract",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-30T15:25:54.742Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "27ba35038c302ef9ad61-dc5a5fd03d5a3c831a16",
+              "file": "generated/service.spec.ts",
+              "line": 11,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "generated/users.spec.ts",
+      "file": "generated/users.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "contract: users",
+          "file": "generated/users.spec.ts",
+          "line": 9,
+          "column": 6,
+          "specs": [
+            {
+              "title": "get-all-users-200 — retrieves all users",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "contract",
+                  "projectName": "contract",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-30T15:25:54.753Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8a4dc36cfd79ff7dee66-c25cc769d1187ea9a38a",
+              "file": "generated/users.spec.ts",
+              "line": 11,
+              "column": 3
+            },
+            {
+              "title": "register-user-200 — registers a new account",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "contract",
+                  "projectName": "contract",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 11,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-30T15:25:54.760Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8a4dc36cfd79ff7dee66-1ea5f41c7349310a178a",
+              "file": "generated/users.spec.ts",
+              "line": 17,
+              "column": 3
+            },
+            {
+              "title": "register-user-400 — missing required fields",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "contract",
+                  "projectName": "contract",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-30T15:25:54.774Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8a4dc36cfd79ff7dee66-d547d011168f227e3160",
+              "file": "generated/users.spec.ts",
+              "line": 23,
+              "column": 3
+            },
+            {
+              "title": "login-user-200 — obtains an auth token",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "contract",
+                  "projectName": "contract",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 7,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-30T15:25:54.781Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8a4dc36cfd79ff7dee66-7ba5bdfa4f77e1ec64bd",
+              "file": "generated/users.spec.ts",
+              "line": 29,
+              "column": 3
+            },
+            {
+              "title": "login-user-400 — missing required fields",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "contract",
+                  "projectName": "contract",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-30T15:25:54.791Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8a4dc36cfd79ff7dee66-a0f7cd9c83ec5edb5041",
+              "file": "generated/users.spec.ts",
+              "line": 37,
+              "column": 3
+            },
+            {
+              "title": "login-user-401 — invalid credentials",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "contract",
+                  "projectName": "contract",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-30T15:25:54.798Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8a4dc36cfd79ff7dee66-c3bd3909f06f68d70b71",
+              "file": "generated/users.spec.ts",
+              "line": 43,
+              "column": 3
+            },
+            {
+              "title": "refresh-token-200 — exchanges a live token for a new one",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "contract",
+                  "projectName": "contract",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-30T15:25:54.806Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8a4dc36cfd79ff7dee66-8ffa61731dfb6f6dfa75",
+              "file": "generated/users.spec.ts",
+              "line": 49,
+              "column": 3
+            },
+            {
+              "title": "refresh-token-401 — unauthenticated",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "contract",
+                  "projectName": "contract",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 5,
+                      "error": {
+                        "message": "Error: response does not match the contract's schema for api_views.users.refresh_token 401\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 4\u001b[39m\n\n\u001b[32m- <a body matching the contract>\u001b[39m\n\u001b[31m+ {\"detail\":\"No authorization token provided\",\"status\":401,\"title\":\"Unauthorized\",\"type\":\"about:blank\"}\u001b[39m\n\u001b[31m+   (root) must have required property 'message'\u001b[39m\n\u001b[31m+   /status must be string\u001b[39m\n\u001b[31m+   /status must be equal to one of the allowed values\u001b[39m",
+                        "stack": "Error: response does not match the contract's schema for api_views.users.refresh_token 401\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 4\u001b[39m\n\n\u001b[32m- <a body matching the contract>\u001b[39m\n\u001b[31m+ {\"detail\":\"No authorization token provided\",\"status\":401,\"title\":\"Unauthorized\",\"type\":\"about:blank\"}\u001b[39m\n\u001b[31m+   (root) must have required property 'message'\u001b[39m\n\u001b[31m+   /status must be string\u001b[39m\n\u001b[31m+   /status must be equal to one of the allowed values\u001b[39m\n    at expectContractShape (/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/helpers/contract.ts:96:7)\n    at /Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/generated/users.spec.ts:58:5",
+                        "location": {
+                          "file": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/helpers/contract.ts",
+                          "column": 7,
+                          "line": 96
+                        },
+                        "snippet": "   at helpers/contract.ts:96\n\n  94 |       `${JSON.stringify(body)}\\n${problems}`,\n  95 |       `response does not match the contract's schema for ${operationId} ${status}`,\n> 96 |     ).toBe(\"<a body matching the contract>\");\n     |       ^\n  97 |   }\n  98 | }\n  99 |"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/helpers/contract.ts",
+                            "column": 7,
+                            "line": 96
+                          },
+                          "message": "Error: response does not match the contract's schema for api_views.users.refresh_token 401\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 4\u001b[39m\n\n\u001b[32m- <a body matching the contract>\u001b[39m\n\u001b[31m+ {\"detail\":\"No authorization token provided\",\"status\":401,\"title\":\"Unauthorized\",\"type\":\"about:blank\"}\u001b[39m\n\u001b[31m+   (root) must have required property 'message'\u001b[39m\n\u001b[31m+   /status must be string\u001b[39m\n\u001b[31m+   /status must be equal to one of the allowed values\u001b[39m\n\n   at helpers/contract.ts:96\n\n  94 |       `${JSON.stringify(body)}\\n${problems}`,\n  95 |       `response does not match the contract's schema for ${operationId} ${status}`,\n> 96 |     ).toBe(\"<a body matching the contract>\");\n     |       ^\n  97 |   }\n  98 | }\n  99 |\n    at expectContractShape (/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/helpers/contract.ts:96:7)\n    at /Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/generated/users.spec.ts:58:5"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-30T15:25:54.817Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/test-results/generated-users-contract-u-ee09c-token-401-—-unauthenticated-contract/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/helpers/contract.ts",
+                        "column": 7,
+                        "line": 96
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "8a4dc36cfd79ff7dee66-3bdf8537b965e94eaa62",
+              "file": "generated/users.spec.ts",
+              "line": 55,
+              "column": 3
+            },
+            {
+              "title": "get-me-200 — retrieves the authenticated account",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "contract",
+                  "projectName": "contract",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 39,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-30T15:25:54.989Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8a4dc36cfd79ff7dee66-d991c9d5caa0c7eaecdd",
+              "file": "generated/users.spec.ts",
+              "line": 61,
+              "column": 3
+            },
+            {
+              "title": "get-me-401 — unauthenticated",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "contract",
+                  "projectName": "contract",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 8,
+                      "error": {
+                        "message": "Error: response does not match the contract's schema for api_views.users.me 401\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 4\u001b[39m\n\n\u001b[32m- <a body matching the contract>\u001b[39m\n\u001b[31m+ {\"detail\":\"No authorization token provided\",\"status\":401,\"title\":\"Unauthorized\",\"type\":\"about:blank\"}\u001b[39m\n\u001b[31m+   (root) must have required property 'message'\u001b[39m\n\u001b[31m+   /status must be string\u001b[39m\n\u001b[31m+   /status must be equal to one of the allowed values\u001b[39m",
+                        "stack": "Error: response does not match the contract's schema for api_views.users.me 401\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 4\u001b[39m\n\n\u001b[32m- <a body matching the contract>\u001b[39m\n\u001b[31m+ {\"detail\":\"No authorization token provided\",\"status\":401,\"title\":\"Unauthorized\",\"type\":\"about:blank\"}\u001b[39m\n\u001b[31m+   (root) must have required property 'message'\u001b[39m\n\u001b[31m+   /status must be string\u001b[39m\n\u001b[31m+   /status must be equal to one of the allowed values\u001b[39m\n    at expectContractShape (/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/helpers/contract.ts:96:7)\n    at /Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/generated/users.spec.ts:70:5",
+                        "location": {
+                          "file": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/helpers/contract.ts",
+                          "column": 7,
+                          "line": 96
+                        },
+                        "snippet": "   at helpers/contract.ts:96\n\n  94 |       `${JSON.stringify(body)}\\n${problems}`,\n  95 |       `response does not match the contract's schema for ${operationId} ${status}`,\n> 96 |     ).toBe(\"<a body matching the contract>\");\n     |       ^\n  97 |   }\n  98 | }\n  99 |"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/helpers/contract.ts",
+                            "column": 7,
+                            "line": 96
+                          },
+                          "message": "Error: response does not match the contract's schema for api_views.users.me 401\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 4\u001b[39m\n\n\u001b[32m- <a body matching the contract>\u001b[39m\n\u001b[31m+ {\"detail\":\"No authorization token provided\",\"status\":401,\"title\":\"Unauthorized\",\"type\":\"about:blank\"}\u001b[39m\n\u001b[31m+   (root) must have required property 'message'\u001b[39m\n\u001b[31m+   /status must be string\u001b[39m\n\u001b[31m+   /status must be equal to one of the allowed values\u001b[39m\n\n   at helpers/contract.ts:96\n\n  94 |       `${JSON.stringify(body)}\\n${problems}`,\n  95 |       `response does not match the contract's schema for ${operationId} ${status}`,\n> 96 |     ).toBe(\"<a body matching the contract>\");\n     |       ^\n  97 |   }\n  98 | }\n  99 |\n    at expectContractShape (/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/helpers/contract.ts:96:7)\n    at /Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/generated/users.spec.ts:70:5"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-30T15:25:55.039Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/test-results/generated-users-contract-users-get-me-401-—-unauthenticated-contract/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/helpers/contract.ts",
+                        "column": 7,
+                        "line": 96
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "8a4dc36cfd79ff7dee66-36c4cf18a7c3fc7dcdfb",
+              "file": "generated/users.spec.ts",
+              "line": 67,
+              "column": 3
+            },
+            {
+              "title": "get-user-by-username-200 — retrieves an account by username",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "contract",
+                  "projectName": "contract",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 26,
+                      "error": {
+                        "message": "Error: status code\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m200\u001b[39m\nReceived: \u001b[31m500\u001b[39m",
+                        "stack": "Error: status code\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m200\u001b[39m\nReceived: \u001b[31m500\u001b[39m\n    at /Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/generated/users.spec.ts:75:41",
+                        "location": {
+                          "file": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/generated/users.spec.ts",
+                          "column": 41,
+                          "line": 75
+                        },
+                        "snippet": "  73 |   test(\"get-user-by-username-200 — retrieves an account by username\", async ({ request }) => {\n  74 |     const res = await request.get(\"/users/v1/acme.ops\", { headers: await authHeader(\"none\") });\n> 75 |     expect(res.status(), 'status code').toBe(200);\n     |                                         ^\n  76 |     await expectContractShape(res, \"api_views.users.get_by_username\", 200);\n  77 |   });\n  78 |"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/generated/users.spec.ts",
+                            "column": 41,
+                            "line": 75
+                          },
+                          "message": "Error: status code\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m200\u001b[39m\nReceived: \u001b[31m500\u001b[39m\n\n  73 |   test(\"get-user-by-username-200 — retrieves an account by username\", async ({ request }) => {\n  74 |     const res = await request.get(\"/users/v1/acme.ops\", { headers: await authHeader(\"none\") });\n> 75 |     expect(res.status(), 'status code').toBe(200);\n     |                                         ^\n  76 |     await expectContractShape(res, \"api_views.users.get_by_username\", 200);\n  77 |   });\n  78 |\n    at /Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/generated/users.spec.ts:75:41"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-30T15:25:55.214Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/test-results/generated-users-contract-u-9c825-eves-an-account-by-username-contract/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/generated/users.spec.ts",
+                        "column": 41,
+                        "line": 75
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "8a4dc36cfd79ff7dee66-16c6feeb7b38863277e7",
+              "file": "generated/users.spec.ts",
+              "line": 73,
+              "column": 3
+            },
+            {
+              "title": "get-user-by-username-404 — unknown account",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "contract",
+                  "projectName": "contract",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 33,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-30T15:25:55.415Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8a4dc36cfd79ff7dee66-7839d2d0befcd551bf18",
+              "file": "generated/users.spec.ts",
+              "line": 79,
+              "column": 3
+            },
+            {
+              "title": "delete-user-401 — unauthenticated",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "contract",
+                  "projectName": "contract",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 8,
+                      "error": {
+                        "message": "Error: response does not match the contract's schema for api_views.users.delete_user 401\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 4\u001b[39m\n\n\u001b[32m- <a body matching the contract>\u001b[39m\n\u001b[31m+ {\"detail\":\"No authorization token provided\",\"status\":401,\"title\":\"Unauthorized\",\"type\":\"about:blank\"}\u001b[39m\n\u001b[31m+   (root) must have required property 'message'\u001b[39m\n\u001b[31m+   /status must be string\u001b[39m\n\u001b[31m+   /status must be equal to one of the allowed values\u001b[39m",
+                        "stack": "Error: response does not match the contract's schema for api_views.users.delete_user 401\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 4\u001b[39m\n\n\u001b[32m- <a body matching the contract>\u001b[39m\n\u001b[31m+ {\"detail\":\"No authorization token provided\",\"status\":401,\"title\":\"Unauthorized\",\"type\":\"about:blank\"}\u001b[39m\n\u001b[31m+   (root) must have required property 'message'\u001b[39m\n\u001b[31m+   /status must be string\u001b[39m\n\u001b[31m+   /status must be equal to one of the allowed values\u001b[39m\n    at expectContractShape (/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/helpers/contract.ts:96:7)\n    at /Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/generated/users.spec.ts:88:5",
+                        "location": {
+                          "file": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/helpers/contract.ts",
+                          "column": 7,
+                          "line": 96
+                        },
+                        "snippet": "   at helpers/contract.ts:96\n\n  94 |       `${JSON.stringify(body)}\\n${problems}`,\n  95 |       `response does not match the contract's schema for ${operationId} ${status}`,\n> 96 |     ).toBe(\"<a body matching the contract>\");\n     |       ^\n  97 |   }\n  98 | }\n  99 |"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/helpers/contract.ts",
+                            "column": 7,
+                            "line": 96
+                          },
+                          "message": "Error: response does not match the contract's schema for api_views.users.delete_user 401\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 4\u001b[39m\n\n\u001b[32m- <a body matching the contract>\u001b[39m\n\u001b[31m+ {\"detail\":\"No authorization token provided\",\"status\":401,\"title\":\"Unauthorized\",\"type\":\"about:blank\"}\u001b[39m\n\u001b[31m+   (root) must have required property 'message'\u001b[39m\n\u001b[31m+   /status must be string\u001b[39m\n\u001b[31m+   /status must be equal to one of the allowed values\u001b[39m\n\n   at helpers/contract.ts:96\n\n  94 |       `${JSON.stringify(body)}\\n${problems}`,\n  95 |       `response does not match the contract's schema for ${operationId} ${status}`,\n> 96 |     ).toBe(\"<a body matching the contract>\");\n     |       ^\n  97 |   }\n  98 | }\n  99 |\n    at expectContractShape (/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/helpers/contract.ts:96:7)\n    at /Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/generated/users.spec.ts:88:5"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-30T15:25:55.458Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/test-results/generated-users-contract-u-93b00--user-401-—-unauthenticated-contract/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/helpers/contract.ts",
+                        "column": 7,
+                        "line": 96
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "8a4dc36cfd79ff7dee66-d12153f9c41787e71a3d",
+              "file": "generated/users.spec.ts",
+              "line": 85,
+              "column": 3
+            },
+            {
+              "title": "delete-user-404 — unknown account",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "contract",
+                  "projectName": "contract",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 41,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-30T15:25:55.633Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8a4dc36cfd79ff7dee66-d5f3eeffafc37d2114e9",
+              "file": "generated/users.spec.ts",
+              "line": 91,
+              "column": 3
+            },
+            {
+              "title": "update-email-204 — updates the authenticated account's email",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "contract",
+                  "projectName": "contract",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 20,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-30T15:25:55.684Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8a4dc36cfd79ff7dee66-ea5617587ac90ed48b4a",
+              "file": "generated/users.spec.ts",
+              "line": 97,
+              "column": 3
+            },
+            {
+              "title": "update-email-400 — missing required fields",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "contract",
+                  "projectName": "contract",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-30T15:25:55.707Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8a4dc36cfd79ff7dee66-bb0bb27ae9be40bf8c98",
+              "file": "generated/users.spec.ts",
+              "line": 103,
+              "column": 3
+            },
+            {
+              "title": "update-email-401 — unauthenticated",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "contract",
+                  "projectName": "contract",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 7,
+                      "error": {
+                        "message": "Error: response does not match the contract's schema for api_views.users.update_email 401\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 4\u001b[39m\n\n\u001b[32m- <a body matching the contract>\u001b[39m\n\u001b[31m+ {\"detail\":\"No authorization token provided\",\"status\":401,\"title\":\"Unauthorized\",\"type\":\"about:blank\"}\u001b[39m\n\u001b[31m+   (root) must have required property 'message'\u001b[39m\n\u001b[31m+   /status must be string\u001b[39m\n\u001b[31m+   /status must be equal to one of the allowed values\u001b[39m",
+                        "stack": "Error: response does not match the contract's schema for api_views.users.update_email 401\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 4\u001b[39m\n\n\u001b[32m- <a body matching the contract>\u001b[39m\n\u001b[31m+ {\"detail\":\"No authorization token provided\",\"status\":401,\"title\":\"Unauthorized\",\"type\":\"about:blank\"}\u001b[39m\n\u001b[31m+   (root) must have required property 'message'\u001b[39m\n\u001b[31m+   /status must be string\u001b[39m\n\u001b[31m+   /status must be equal to one of the allowed values\u001b[39m\n    at expectContractShape (/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/helpers/contract.ts:96:7)\n    at /Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/generated/users.spec.ts:112:5",
+                        "location": {
+                          "file": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/helpers/contract.ts",
+                          "column": 7,
+                          "line": 96
+                        },
+                        "snippet": "   at helpers/contract.ts:96\n\n  94 |       `${JSON.stringify(body)}\\n${problems}`,\n  95 |       `response does not match the contract's schema for ${operationId} ${status}`,\n> 96 |     ).toBe(\"<a body matching the contract>\");\n     |       ^\n  97 |   }\n  98 | }\n  99 |"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/helpers/contract.ts",
+                            "column": 7,
+                            "line": 96
+                          },
+                          "message": "Error: response does not match the contract's schema for api_views.users.update_email 401\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 4\u001b[39m\n\n\u001b[32m- <a body matching the contract>\u001b[39m\n\u001b[31m+ {\"detail\":\"No authorization token provided\",\"status\":401,\"title\":\"Unauthorized\",\"type\":\"about:blank\"}\u001b[39m\n\u001b[31m+   (root) must have required property 'message'\u001b[39m\n\u001b[31m+   /status must be string\u001b[39m\n\u001b[31m+   /status must be equal to one of the allowed values\u001b[39m\n\n   at helpers/contract.ts:96\n\n  94 |       `${JSON.stringify(body)}\\n${problems}`,\n  95 |       `response does not match the contract's schema for ${operationId} ${status}`,\n> 96 |     ).toBe(\"<a body matching the contract>\");\n     |       ^\n  97 |   }\n  98 | }\n  99 |\n    at expectContractShape (/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/helpers/contract.ts:96:7)\n    at /Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/generated/users.spec.ts:112:5"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-30T15:25:55.714Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/test-results/generated-users-contract-u-2d85c-email-401-—-unauthenticated-contract/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/helpers/contract.ts",
+                        "column": 7,
+                        "line": 96
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "8a4dc36cfd79ff7dee66-2ca49f6822d565c629c9",
+              "file": "generated/users.spec.ts",
+              "line": 109,
+              "column": 3
+            },
+            {
+              "title": "update-password-204 — updates the authenticated account's password",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "contract",
+                  "projectName": "contract",
+                  "results": [
+                    {
+                      "workerIndex": 8,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 31,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-30T15:25:55.889Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8a4dc36cfd79ff7dee66-07752076a1dd4c70c2ef",
+              "file": "generated/users.spec.ts",
+              "line": 115,
+              "column": 3
+            },
+            {
+              "title": "update-password-400 — missing required fields",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "contract",
+                  "projectName": "contract",
+                  "results": [
+                    {
+                      "workerIndex": 8,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 12,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-30T15:25:55.930Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8a4dc36cfd79ff7dee66-f013a2bc039d11400ce1",
+              "file": "generated/users.spec.ts",
+              "line": 121,
+              "column": 3
+            },
+            {
+              "title": "update-password-401 — unauthenticated",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "contract",
+                  "projectName": "contract",
+                  "results": [
+                    {
+                      "workerIndex": 8,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 7,
+                      "error": {
+                        "message": "Error: response does not match the contract's schema for api_views.users.update_password 401\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 4\u001b[39m\n\n\u001b[32m- <a body matching the contract>\u001b[39m\n\u001b[31m+ {\"detail\":\"No authorization token provided\",\"status\":401,\"title\":\"Unauthorized\",\"type\":\"about:blank\"}\u001b[39m\n\u001b[31m+   (root) must have required property 'message'\u001b[39m\n\u001b[31m+   /status must be string\u001b[39m\n\u001b[31m+   /status must be equal to one of the allowed values\u001b[39m",
+                        "stack": "Error: response does not match the contract's schema for api_views.users.update_password 401\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 4\u001b[39m\n\n\u001b[32m- <a body matching the contract>\u001b[39m\n\u001b[31m+ {\"detail\":\"No authorization token provided\",\"status\":401,\"title\":\"Unauthorized\",\"type\":\"about:blank\"}\u001b[39m\n\u001b[31m+   (root) must have required property 'message'\u001b[39m\n\u001b[31m+   /status must be string\u001b[39m\n\u001b[31m+   /status must be equal to one of the allowed values\u001b[39m\n    at expectContractShape (/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/helpers/contract.ts:96:7)\n    at /Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/generated/users.spec.ts:130:5",
+                        "location": {
+                          "file": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/helpers/contract.ts",
+                          "column": 7,
+                          "line": 96
+                        },
+                        "snippet": "   at helpers/contract.ts:96\n\n  94 |       `${JSON.stringify(body)}\\n${problems}`,\n  95 |       `response does not match the contract's schema for ${operationId} ${status}`,\n> 96 |     ).toBe(\"<a body matching the contract>\");\n     |       ^\n  97 |   }\n  98 | }\n  99 |"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/helpers/contract.ts",
+                            "column": 7,
+                            "line": 96
+                          },
+                          "message": "Error: response does not match the contract's schema for api_views.users.update_password 401\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 4\u001b[39m\n\n\u001b[32m- <a body matching the contract>\u001b[39m\n\u001b[31m+ {\"detail\":\"No authorization token provided\",\"status\":401,\"title\":\"Unauthorized\",\"type\":\"about:blank\"}\u001b[39m\n\u001b[31m+   (root) must have required property 'message'\u001b[39m\n\u001b[31m+   /status must be string\u001b[39m\n\u001b[31m+   /status must be equal to one of the allowed values\u001b[39m\n\n   at helpers/contract.ts:96\n\n  94 |       `${JSON.stringify(body)}\\n${problems}`,\n  95 |       `response does not match the contract's schema for ${operationId} ${status}`,\n> 96 |     ).toBe(\"<a body matching the contract>\");\n     |       ^\n  97 |   }\n  98 | }\n  99 |\n    at expectContractShape (/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/helpers/contract.ts:96:7)\n    at /Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/generated/users.spec.ts:130:5"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-30T15:25:55.947Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/test-results/generated-users-contract-u-47e1d-sword-401-—-unauthenticated-contract/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/helpers/contract.ts",
+                        "column": 7,
+                        "line": 96
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "8a4dc36cfd79ff7dee66-b89ec7f4b49a0217450d",
+              "file": "generated/users.spec.ts",
+              "line": 127,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "security/internal-note-confidentiality.spec.ts",
+      "file": "security/internal-note-confidentiality.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "service is reachable at the configured base URL",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "security",
+              "projectName": "security",
+              "results": [
+                {
+                  "workerIndex": 13,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-07-30T15:25:56.978Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "063e0fcded5e1f3d0648-6f1da68ccfdb7f561fe1",
+          "file": "security/internal-note-confidentiality.spec.ts",
+          "line": 144,
+          "column": 1
+        }
+      ],
+      "suites": [
+        {
+          "title": "internal_note confidentiality",
+          "file": "security/internal-note-confidentiality.spec.ts",
+          "line": 25,
+          "column": 6,
+          "specs": [
+            {
+              "title": "owner can read its own invoice including the internal_note",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "security",
+                  "projectName": "security",
+                  "results": [
+                    {
+                      "workerIndex": 9,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 33,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-30T15:25:56.108Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "063e0fcded5e1f3d0648-ef9da15cddf060d87642",
+              "file": "security/internal-note-confidentiality.spec.ts",
+              "line": 26,
+              "column": 3
+            },
+            {
+              "title": "a foreign account cannot read another account's invoice",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "security",
+                  "projectName": "security",
+                  "results": [
+                    {
+                      "workerIndex": 9,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 12,
+                      "error": {
+                        "message": "Error: foreign account must receive 404, not 200\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m404\u001b[39m\nReceived: \u001b[31m200\u001b[39m",
+                        "stack": "Error: foreign account must receive 404, not 200\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m404\u001b[39m\nReceived: \u001b[31m200\u001b[39m\n    at /Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/security/internal-note-confidentiality.spec.ts:50:7",
+                        "location": {
+                          "file": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/security/internal-note-confidentiality.spec.ts",
+                          "column": 7,
+                          "line": 50
+                        },
+                        "snippet": "  48 |       res.status(),\n  49 |       \"foreign account must receive 404, not 200\",\n> 50 |     ).toBe(404);\n     |       ^\n  51 |     const text = await res.text();\n  52 |     expect(\n  53 |       text,"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/security/internal-note-confidentiality.spec.ts",
+                            "column": 7,
+                            "line": 50
+                          },
+                          "message": "Error: foreign account must receive 404, not 200\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m404\u001b[39m\nReceived: \u001b[31m200\u001b[39m\n\n  48 |       res.status(),\n  49 |       \"foreign account must receive 404, not 200\",\n> 50 |     ).toBe(404);\n     |       ^\n  51 |     const text = await res.text();\n  52 |     expect(\n  53 |       text,\n    at /Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/security/internal-note-confidentiality.spec.ts:50:7"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-30T15:25:56.152Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/test-results/security-internal-note-con-17ec3-d-another-account-s-invoice-security/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/security/internal-note-confidentiality.spec.ts",
+                        "column": 7,
+                        "line": 50
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "063e0fcded5e1f3d0648-8ff9579ed1737ba2b375",
+              "file": "security/internal-note-confidentiality.spec.ts",
+              "line": 39,
+              "column": 3
+            },
+            {
+              "title": "a foreign reference is byte-for-byte indistinguishable from a nonexistent one",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "security",
+                  "projectName": "security",
+                  "results": [
+                    {
+                      "workerIndex": 10,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 35,
+                      "error": {
+                        "message": "Error: foreign and nonexistent must share a status code\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m404\u001b[39m\nReceived: \u001b[31m200\u001b[39m",
+                        "stack": "Error: foreign and nonexistent must share a status code\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m404\u001b[39m\nReceived: \u001b[31m200\u001b[39m\n    at /Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/security/internal-note-confidentiality.spec.ts:75:7",
+                        "location": {
+                          "file": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/security/internal-note-confidentiality.spec.ts",
+                          "column": 7,
+                          "line": 75
+                        },
+                        "snippet": "  73 |       foreign.status(),\n  74 |       \"foreign and nonexistent must share a status code\",\n> 75 |     ).toBe(missing.status());\n     |       ^\n  76 |\n  77 |     const foreignBody = await foreign.text();\n  78 |     const missingBody = await missing.text();"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/security/internal-note-confidentiality.spec.ts",
+                            "column": 7,
+                            "line": 75
+                          },
+                          "message": "Error: foreign and nonexistent must share a status code\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m404\u001b[39m\nReceived: \u001b[31m200\u001b[39m\n\n  73 |       foreign.status(),\n  74 |       \"foreign and nonexistent must share a status code\",\n> 75 |     ).toBe(missing.status());\n     |       ^\n  76 |\n  77 |     const foreignBody = await foreign.text();\n  78 |     const missingBody = await missing.text();\n    at /Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/security/internal-note-confidentiality.spec.ts:75:7"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-30T15:25:56.323Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/test-results/security-internal-note-con-38e54-able-from-a-nonexistent-one-security/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/security/internal-note-confidentiality.spec.ts",
+                        "column": 7,
+                        "line": 75
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "063e0fcded5e1f3d0648-c97ce896854ebc8af20a",
+              "file": "security/internal-note-confidentiality.spec.ts",
+              "line": 58,
+              "column": 3
+            },
+            {
+              "title": "the property holds symmetrically (acme cannot read globex's invoice)",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "security",
+                  "projectName": "security",
+                  "results": [
+                    {
+                      "workerIndex": 11,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 32,
+                      "error": {
+                        "message": "Error: foreign account must receive 404\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m404\u001b[39m\nReceived: \u001b[31m200\u001b[39m",
+                        "stack": "Error: foreign account must receive 404\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m404\u001b[39m\nReceived: \u001b[31m200\u001b[39m\n    at /Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/security/internal-note-confidentiality.spec.ts:91:62",
+                        "location": {
+                          "file": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/security/internal-note-confidentiality.spec.ts",
+                          "column": 62,
+                          "line": 91
+                        },
+                        "snippet": "  89 |       headers: await authHeader(\"acme\"),\n  90 |     });\n> 91 |     expect(res.status(), \"foreign account must receive 404\").toBe(404);\n     |                                                              ^\n  92 |     const text = await res.text();\n  93 |     expect(text).not.toContain(\"internal_note\");\n  94 |   });"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/security/internal-note-confidentiality.spec.ts",
+                            "column": 62,
+                            "line": 91
+                          },
+                          "message": "Error: foreign account must receive 404\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m404\u001b[39m\nReceived: \u001b[31m200\u001b[39m\n\n  89 |       headers: await authHeader(\"acme\"),\n  90 |     });\n> 91 |     expect(res.status(), \"foreign account must receive 404\").toBe(404);\n     |                                                              ^\n  92 |     const text = await res.text();\n  93 |     expect(text).not.toContain(\"internal_note\");\n  94 |   });\n    at /Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/security/internal-note-confidentiality.spec.ts:91:62"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-30T15:25:56.523Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/test-results/security-internal-note-con-f5043-nnot-read-globex-s-invoice--security/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/security/internal-note-confidentiality.spec.ts",
+                        "column": 62,
+                        "line": 91
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "063e0fcded5e1f3d0648-176b0a9b7a1541451c61",
+              "file": "security/internal-note-confidentiality.spec.ts",
+              "line": 85,
+              "column": 3
+            },
+            {
+              "title": "an admin account has no special read access to another account's note",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "security",
+                  "projectName": "security",
+                  "results": [
+                    {
+                      "workerIndex": 12,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 31,
+                      "error": {
+                        "message": "Error: admin is not the owner and must receive 404\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m404\u001b[39m\nReceived: \u001b[31m200\u001b[39m",
+                        "stack": "Error: admin is not the owner and must receive 404\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m404\u001b[39m\nReceived: \u001b[31m200\u001b[39m\n    at /Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/security/internal-note-confidentiality.spec.ts:109:7",
+                        "location": {
+                          "file": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/security/internal-note-confidentiality.spec.ts",
+                          "column": 7,
+                          "line": 109
+                        },
+                        "snippet": "  107 |       res.status(),\n  108 |       \"admin is not the owner and must receive 404\",\n> 109 |     ).toBe(404);\n      |       ^\n  110 |     const text = await res.text();\n  111 |     expect(text).not.toContain(\"internal_note\");\n  112 |   });"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/security/internal-note-confidentiality.spec.ts",
+                            "column": 7,
+                            "line": 109
+                          },
+                          "message": "Error: admin is not the owner and must receive 404\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m404\u001b[39m\nReceived: \u001b[31m200\u001b[39m\n\n  107 |       res.status(),\n  108 |       \"admin is not the owner and must receive 404\",\n> 109 |     ).toBe(404);\n      |       ^\n  110 |     const text = await res.text();\n  111 |     expect(text).not.toContain(\"internal_note\");\n  112 |   });\n    at /Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/security/internal-note-confidentiality.spec.ts:109:7"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-30T15:25:56.722Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/test-results/security-internal-note-con-0472a-s-to-another-account-s-note-security/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/Users/jorgegarcia/Downloads/entrega-reclutamiento/apx-invoice-testing-agent/tests/security/internal-note-confidentiality.spec.ts",
+                        "column": 7,
+                        "line": 109
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "063e0fcded5e1f3d0648-101c17bc9f2abc66f18e",
+              "file": "security/internal-note-confidentiality.spec.ts",
+              "line": 96,
+              "column": 3
+            },
+            {
+              "title": "the list endpoint never exposes notes or amounts",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "security",
+                  "projectName": "security",
+                  "results": [
+                    {
+                      "workerIndex": 13,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 24,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-30T15:25:56.928Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "063e0fcded5e1f3d0648-0c622fc0f12ae28558d5",
+              "file": "security/internal-note-confidentiality.spec.ts",
+              "line": 114,
+              "column": 3
+            },
+            {
+              "title": "reading an invoice requires authentication",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "security",
+                  "projectName": "security",
+                  "results": [
+                    {
+                      "workerIndex": 13,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-30T15:25:56.962Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "063e0fcded5e1f3d0648-d48f1a3ed582c811a850",
+              "file": "security/internal-note-confidentiality.spec.ts",
+              "line": 127,
+              "column": 3
+            },
+            {
+              "title": "an invalid token cannot read an invoice",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "security",
+                  "projectName": "security",
+                  "results": [
+                    {
+                      "workerIndex": 13,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-30T15:25:56.972Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "063e0fcded5e1f3d0648-1d0b6b8afc3b11294f9a",
+              "file": "security/internal-note-confidentiality.spec.ts",
+              "line": 134,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-07-30T15:25:53.759Z",
+    "duration": 3230.866,
+    "expected": 24,
+    "skipped": 0,
+    "unexpected": 13,
+    "flaky": 0
+  }
+}

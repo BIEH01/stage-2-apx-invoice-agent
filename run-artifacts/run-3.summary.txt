@@ -1,0 +1,22 @@
+Executed 37 tests: 24 passed, 13 findings, 0 harness errors.
+
+### Findings (13) — assertions the service did not satisfy
+
+These are the deliverable, not a broken pipeline. Each one is a
+documented behaviour the service does not honour; see REPORT.md.
+
+- add-new-invoice-401 — add new invoice without auth — Error: response does not match the contract's schema for api_views.invoices.add_new_invoice 401
+- get-by-ref-200 — get invoice by ref — Error: response does not match the contract's schema for api_views.invoices.get_by_ref 200
+- get-by-ref-401 — get invoice by ref without auth — Error: response does not match the contract's schema for api_views.invoices.get_by_ref 401
+- refresh-token-401 — unauthenticated — Error: response does not match the contract's schema for api_views.users.refresh_token 401
+- get-me-401 — unauthenticated — Error: response does not match the contract's schema for api_views.users.me 401
+- get-user-by-username-200 — retrieves an account by username — Error: status code
+- delete-user-401 — unauthenticated — Error: response does not match the contract's schema for api_views.users.delete_user 401
+- update-email-401 — unauthenticated — Error: response does not match the contract's schema for api_views.users.update_email 401
+- update-password-401 — unauthenticated — Error: response does not match the contract's schema for api_views.users.update_password 401
+- a foreign account cannot read another account's invoice — Error: foreign account must receive 404, not 200
+- a foreign reference is byte-for-byte indistinguishable from a nonexistent one — Error: foreign and nonexistent must share a status code
+- the property holds symmetrically (acme cannot read globex's invoice) — Error: foreign account must receive 404
+- an admin account has no special read access to another account's note — Error: admin is not the owner and must receive 404
+
+PASSING: the suite ran end to end. Every failure above is a finding about the service, which is what this pipeline exists to surface.

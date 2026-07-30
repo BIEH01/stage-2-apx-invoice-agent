@@ -1,0 +1,7 @@
+# state after run 3
+## users
+{"users":[{"email":"ops@acme-logistics.example","username":"acme.ops"},{"email":"ops@globex-freight.example","username":"globex.ops"},{"email":"billing@apx-invoicing.example","username":"billing.admin"},{"email":"newemail@example.com","username":"suite.throwaway"},{"email":"newuser@example.com","username":"newuser"}]}
+
+## invoices
+{"invoices":[{"invoice_ref":"INV-1001","owner":"acme.ops"},{"invoice_ref":"INV-1002","owner":"acme.ops"},{"invoice_ref":"INV-2001","owner":"globex.ops"},{"invoice_ref":"INV-2002","owner":"globex.ops"},{"invoice_ref":"INV-9001","owner":"billing.admin"},{"invoice_ref":"INV-1234","owner":"acme.ops"}]}
+

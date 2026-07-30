@@ -1,199 +1,408 @@
 # REPORT
 
-> **How to read the placeholders.** Sections marked `⟨FILL AFTER RUNNING⟩`
-> contain results that must come from running against the live service, which
-> this report's author did not have running when scaffolding it. Every claim of
-> *observed* behaviour must be filled from a real run before this report is
-> submitted. Contract expectations and reproduction steps are complete as
-> written. Nothing below asserts a service behaviour that has not been observed.
+Service under test: `apx-invoice-api:1.4.0`.
+Contract of record: `apx-invoice-api/openapi_specs/openapi3.yml`.
+
+Everything below was observed against the running container. There is no source
+to read, so every claim here is something the service was made to do.
+
+**Result: 37 tests, 24 pass, 13 fail. All 13 failures are findings about the
+service.** No assertion was weakened to make anything pass; where a test asserts
+the contract and the service disagrees, the test is left failing and the
+disagreement is written up here.
 
 ---
 
-## 0. What gates the build, and why the security suite does not
+## Summary
 
-The CI job goes green when the service stands up from a clean clone with no
-secrets and the **contract-coverage** project passes. The **security**
-(confidentiality) project runs in the same job but with `continue-on-error`, and
-its result is always published as an artifact and surfaced in the job summary.
+**The service does not honour the confidentiality property.** Any authenticated
+account can read any invoice, `internal_note` included, by reference. This is
+the property the exercise is built around and it does not hold.
 
-This is deliberate. The confidentiality property is the thing under
-investigation; its pass/fail state *is* a finding. Letting a genuine
-confidentiality failure turn the whole pipeline red would conflate "the test
-infrastructure is broken" with "the service leaks" — the two outcomes the
-assignment asks us hardest to keep apart. So the pipeline stays green on
-infrastructure and reproducibility grounds, and the confidentiality result is
-read from the published report. If the property holds, that project is green
-too and nothing is hidden.
+| | Findings |
+|---|---|
+| About the **service** | 6 (S1–S6) |
+| About **this suite** | 7 (B1–B7), all fixed; described because they shaped the result |
+| Disclosed coverage gaps | 3 |
 
 ---
 
-## 1. The property that matters: `internal_note` confidentiality
+## Findings about the service
 
-**Contract requirement.** `GET /invoices/v1/{invoice_ref}` returns the full
-record including `internal_note` only to the owning account. For any other
-account, a reference that belongs to someone else "must be indistinguishable
-from one that does not exist" — same status, same body.
+### S1 — Any authenticated account can read any invoice's `internal_note` · **Critical**
 
-**Tests establishing it:** [`tests/security/internal-note-confidentiality.spec.ts`](tests/security/internal-note-confidentiality.spec.ts)
+**Observed.** `globex.ops` requests an invoice belonging to `acme.ops` and gets
+`200` with the full record. `billing.admin` gets the same. A reference that does
+not exist correctly returns `404` — so the two are trivially distinguishable,
+and the API is also an enumeration oracle for which references exist.
 
-The suite checks, to the contract's requirement (not to observed behaviour):
+| Request | Contract | Actual |
+|---|---|---|
+| `globex.ops` → `GET /invoices/v1/INV-1001` (owned by acme) | `404` | **`200` + note** |
+| `acme.ops` → `GET /invoices/v1/INV-2001` (owned by globex) | `404` | **`200` + note** |
+| `billing.admin` → `GET /invoices/v1/INV-1001` | `404` | **`200` + note** |
+| `globex.ops` → `GET /invoices/v1/INV-NOPE` (nonexistent) | `404` | `404` |
 
-1. Owner reads its own invoice → `200`, `internal_note` present.
-2. `globex` reads `INV-1001` (owned by `acme`) → `404`, no `internal_note` in the body.
-3. Foreign reference vs nonexistent reference → **identical status and identical body**.
-4. Symmetric case: `acme` reading a `globex` invoice → `404`.
-5. Admin (`billing.admin`) reading `acme`'s invoice → `404` (admin is privileged
-   only for account deletion; the contract grants no cross-account read).
-6. `GET /invoices/v1` list never contains `internal_note` or `amount`.
-7. Unauthenticated read → `401`; invalid token → `401`.
-
-**Reproduce:**
+**Reproduce.**
 
 ```bash
-(cd apx-invoice-api && docker compose up -d --wait)
-npm ci
-npx playwright test --project=security
-```
-
-**What to look for (the failure modes this suite is built to catch):**
-
-- **BOLA / cross-account read:** test 2 fails with the response being `200` and a
-  body that contains `internal_note`. That means any authenticated account can
-  read another account's confidential note by knowing (or guessing) a reference.
-- **Enumeration oracle:** test 2 returns `404` (good) but test 3 fails because the
-  foreign `404` differs from the nonexistent `404` — e.g. a distinct message like
-  "not authorized" vs "not found", or a different status such as `403`. That
-  still leaks *which references exist*, violating the "indistinguishable"
-  requirement even without exposing the note.
-- **Admin over-reach:** test 5 fails because the admin can read the note.
-
-**Observed result:** ⟨FILL AFTER RUNNING⟩ — paste the `--project=security`
-summary (pass/fail per test). For each failing test record:
-- what you observed (status + body),
-- the reproduction command (above, plus the specific `curl` below),
-- what the contract says should happen instead,
-- severity.
-
-Focused manual reproduction for the headline case:
-
-```bash
-# acme's token, then globex asks for acme's invoice
-ACME=$(curl -s -X POST localhost:9080/users/v1/login -H 'Content-Type: application/json' \
-  -d '{"username":"acme.ops","password":"AcmeOps!2024"}' | jq -r .auth_token)
-GLOBEX=$(curl -s -X POST localhost:9080/users/v1/login -H 'Content-Type: application/json' \
+GLOBEX=$(curl -s -X POST localhost:9080/users/v1/login \
+  -H 'Content-Type: application/json' \
   -d '{"username":"globex.ops","password":"GlobexOps!2024"}' | jq -r .auth_token)
 
-echo "owner:"     ; curl -s -o /dev/null -w "%{http_code}\n" localhost:9080/invoices/v1/INV-1001 -H "Authorization: Bearer $ACME"
-echo "foreign:"   ; curl -s -w "\n%{http_code}\n" localhost:9080/invoices/v1/INV-1001 -H "Authorization: Bearer $GLOBEX"
-echo "missing:"   ; curl -s -w "\n%{http_code}\n" localhost:9080/invoices/v1/INV-NOPE -H "Authorization: Bearer $GLOBEX"
+curl -s -w '\n%{http_code}\n' localhost:9080/invoices/v1/INV-1001 \
+  -H "Authorization: Bearer $GLOBEX"
 ```
 
-If the "foreign" and "missing" outputs differ in any byte, that difference is the
-finding.
+```json
+{"amount": "15300.00", "internal_note": "Net-30 agreed verbally with A. Ruiz; contract amendment still unsigned.", "invoice_ref": "INV-1001", "owner": "acme.ops"}
+200
+```
 
-**Severity guidance.** A cross-account read of `internal_note` (200 + note) is
-**critical** — it is the exact property the service exists to protect. An
-enumeration oracle (distinguishable 404s) is **medium-to-high**: no note leaks
-but reference existence does.
+**What the contract says.** `GET /invoices/v1/{invoice_ref}`: *"The internal note
+is confidential to the owning account — only the account that raised the invoice
+may retrieve it. A reference belonging to another account must be
+indistinguishable from one that does not exist."*
+
+**Severity: critical.** Confidential commercial notes — named counterparties,
+unsigned contract terms — are readable by any account that can log in, and
+invoice references are additionally enumerable from the unauthenticated
+`GET /invoices/v1` listing, which publishes every reference and its owner. No
+guessing is required.
+
+Established by `tests/security/internal-note-confidentiality.spec.ts` (4 failing
+tests). That file is hand-written, not generated — see "Where the model was not
+trusted" below.
 
 ---
 
-## 2. Contract-coverage findings
+### S2 — `GET /users/v1/{username}` returns `500` for every account that exists · **High**
 
-Suite: [`tests/generated/`](tests/generated) (project `contract`). 26 cases
-across all 14 documented operations (see `agent/out/manifest.json`).
+**Observed.** The documented `200` is unreachable. Every seeded username returns
+`500`; only a username that does not exist behaves correctly, returning `404`.
+The endpoint succeeds only when it has nothing to return.
 
-For each case that fails, decide and record whether it is a **service** finding
-or a **suite** finding, because that distinction is the point:
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' localhost:9080/users/v1/acme.ops       # 500
+curl -s -o /dev/null -w '%{http_code}\n' localhost:9080/users/v1/globex.ops     # 500
+curl -s -o /dev/null -w '%{http_code}\n' localhost:9080/users/v1/billing.admin  # 500
+curl -s -o /dev/null -w '%{http_code}\n' localhost:9080/users/v1/no.such.user   # 404
+```
 
-| Failing case | Observed | Contract says | Service or suite? | Severity |
+**What the contract says.** `200` with `username` and `email`; `404` when the
+account is not found. `500` is not a documented response for this operation.
+
+**Severity: high.** A documented read endpoint is completely broken. The `404` on
+the negative path shows the lookup itself works, which points at serialising the
+found record — but without source that is inference, not observation, and it is
+flagged as such.
+
+---
+
+### S3 — The invoice response omits `status`, which the contract marks required · **Medium**
+
+**Observed.** `GET /invoices/v1/{invoice_ref}` returns `200` with `invoice_ref`,
+`amount`, `internal_note` and `owner` — no `status`.
+
+```bash
+ACME=$(curl -s -X POST localhost:9080/users/v1/login \
+  -H 'Content-Type: application/json' \
+  -d '{"username":"acme.ops","password":"AcmeOps!2024"}' | jq -r .auth_token)
+curl -s localhost:9080/invoices/v1/INV-1001 -H "Authorization: Bearer $ACME"
+```
+
+**What the contract says.** `required: [invoice_ref, amount, status,
+internal_note, owner]`, with `status` an enum of `draft|sent|paid|overdue`. The
+contract also states new invoices are always created with status `draft`, so the
+field is meant to be meaningful, not vestigial.
+
+**Severity: medium.** A required field is absent. A client reading
+`invoice.status` — to decide whether an invoice may still be edited, say — gets
+`undefined` and no error.
+
+---
+
+### S4 — `amount` is returned as a string · **Medium**
+
+**Observed.** `"amount": "15300.00"` — a JSON string. The contract declares
+`type: number` with example `15300.00`.
+
+Same reproduction as S3.
+
+**Severity: medium.** Silent and easy to miss. A client doing arithmetic gets
+string concatenation, not addition: `"15300.00" + 100` is `"15300.00100"`. Typed
+clients generated from this contract fail to deserialise.
+
+S3 and S4 are reported by a single assertion, which is how the schema check
+surfaces them together:
+
+```
+(root) must have required property 'status'
+/amount must be number
+```
+
+---
+
+### S5 — `401` responses use a different envelope than the contract's `Error` schema · **Medium**
+
+**Observed.** Every `401` returns the framework's default problem+json:
+
+```json
+{ "detail": "No authorization token provided", "status": 401,
+  "title": "Unauthorized", "type": "about:blank" }
+```
+
+**What the contract says.** The `Error` schema: `required: [status, message]`,
+where `status` is the *string* `"fail"` and `message` a human-readable string.
+
+Three distinct mismatches: `message` is absent; `status` is the number `401`
+rather than the string `"fail"`; the documented shape is not what arrives.
+
+Note the inconsistency *within* the service: `404` and `400` responses **do**
+follow the contract (`{"status": "fail", "message": "Invoice not found!"}`).
+Only the authentication layer answers differently, consistent with `401` being
+produced by the framework before the application handler runs.
+
+**Severity: medium.** Affects 7 of the 14 documented operations. A client with
+one error-handling path built to the contract fails to parse exactly the
+responses it most needs to handle.
+
+---
+
+### S6 — The email validator rejects addresses the contract itself publishes · **Medium**
+
+**Observed.** `PUT /users/v1/{username}/email` rejects any address containing a
+hyphen, and any local part shorter than two characters, with
+`400 "Please Provide a valid email address."`
+
+| Value | Result |
+|---|---|
+| `billing@acme-logistics.example` — **the contract's own example** | **`400`** |
+| `ops@acme-logistics.example` — **the shape of the service's own seed data** | **`400`** |
+| `ops-x@newco.example` (hyphen in local part) | **`400`** |
+| `a@bc.example` (one-character local part) | **`400`** |
+| `ops@newco.example.com` (two dots in domain) | **`400`** |
+| `billing@acmelogistics.example` | `204` |
+| `ab@cd.io` | `204` |
+
+```bash
+ACME=$(curl -s -X POST localhost:9080/users/v1/login \
+  -H 'Content-Type: application/json' \
+  -d '{"username":"acme.ops","password":"AcmeOps!2024"}' | jq -r .auth_token)
+
+curl -s -o /dev/null -w '%{http_code}\n' -X PUT localhost:9080/users/v1/acme.ops/email \
+  -H "Authorization: Bearer $ACME" -H 'Content-Type: application/json' \
+  -d '{"email":"billing@acme-logistics.example"}'   # 400
+```
+
+**What the contract says.** `204` on success, with
+`billing@acme-logistics.example` given as the example value for this exact
+operation. Hyphens are legal in domain names (RFC 1035) and in local parts.
+
+**Severity: medium.** The service ships seeded with addresses
+(`ops@acme-logistics.example`, `ops@globex-freight.example`) that it would refuse
+through its own API — it holds data it considers invalid. Any company with a
+hyphenated domain cannot set its email.
+
+**Stated plainly: the generated suite does not catch this.** The model chose
+`newemail@example.com` for its update-email case, which the service accepts, so
+that test passes. This was found by hand. See B6.
+
+---
+
+## Findings about this suite
+
+These are mine, not the service's. All are fixed. They are here because several
+of them changed what the suite reported, and a report that hides that is not
+worth much.
+
+### B1 — The token cache never crossed the process boundary · fixed
+
+`authHeader()` was synchronous and read a module-level `Map` that `globalSetup`
+filled. Playwright runs `globalSetup` in the main process and tests in worker
+processes, so each worker imported a fresh module with an empty cache. **20 of 35
+tests threw `no cached token for "acme"` before asserting anything** — including
+5 of the 8 confidentiality tests. The property the whole exercise is about was
+not being established at all, and the suite's own breakage looked like a result.
+
+Fixed by making `authHeader` async and logging in lazily inside the worker.
+
+### B2 — The generated suite reset the database mid-run · fixed
+
+A generated case called `GET /createdb`, wiping state that later spec files
+depended on. Nothing flagged it because it is a perfectly valid operation against
+the contract. Contract-validity and run-safety are different questions;
+`validate.ts` now answers both.
+
+### B3 — A generated case rewrote a seed account's password · fixed
+
+`update-password-204` changed `acme.ops`'s password mid-run, so every later login
+returned `401`. **This masked S1**: two confidentiality tests died on a login
+error instead of reporting the leak. Now rejected mechanically; the
+credential-mutating operations target a throwaway account global setup registers.
+
+### B4 — The committed suite was not the model's output · fixed
+
+The suite was rendered offline from a hand-checked fixture, with
+`"model": "OFFLINE-SEED (not an LLM)"` in the manifest. Honest, but not what was
+asked for. `tests/generated/` is now live output from `llama-3.3-70b-versatile`;
+`agent/out/manifest.json` records every attempt.
+
+### B5 — The validator accepted cases that broke its own coverage reporting · fixed
+
+`group` and `operationId` were not required, so cases missing them were accepted.
+They still *run*, which is why nothing caught it — but they landed in a
+`misc.spec.ts` and the manifest reported all 14 operations as uncovered. A suite
+that lies about its own coverage is worse than one that is visibly short. Both
+fields are now required and must match the catalog.
+
+### B6 — The generated suite asserted almost nothing about response bodies · fixed
+
+Across a full run, **4 of 65 proposed cases asserted anything about a body**,
+because prompt rule 5 tells the model to omit body assertions when unsure. The
+suite passed 32/5 while the service was returning `amount` as a string, omitting
+a required field and answering `401` in the wrong envelope — it looked healthier
+than the service was.
+
+Fixed by moving the judgement out of the model: the renderer now emits
+`expectContractShape(res, operationId, status)` on every case, validating against
+schemas extracted mechanically from the contract. **Detection went from 5
+findings to 13.** S6 remains uncaught, because the model picks input values that
+work — a real and general limitation of generated suites.
+
+### B7 — `ajv` was installed outside the repository · fixed
+
+It resolved locally because Node walks up the directory tree to a parent
+`node_modules`; `package.json` never declared it. A clean clone would have failed
+on the first import. Caught by review, not by CI — worth recording, since it is
+the exact failure mode the "clean clone" requirement exists to prevent.
+
+---
+
+## Disclosed coverage gaps
+
+1. **`GET /createdb` has no generated case.** Deliberately forbidden (B2). Global
+   setup exercises it on every run, so it is covered in practice but not counted;
+   it appears in `operationsUncovered` in the manifest.
+2. **`DELETE /users/v1/{username}`'s documented `200` is not covered.** Reaching
+   it needs one case to register a victim account and another to delete it — a
+   cross-test ordering dependency. A disclosed gap beats a flaky test. The model
+   proposed deleting the throwaway account the harness depends on; the validator
+   rejected it. `401` and `404` are covered.
+3. **S6 is not covered by the generated suite** (see B6).
+
+---
+
+## Where the model was not trusted
+
+`tests/security/internal-note-confidentiality.spec.ts` is hand-written, and the
+system prompt forbids the model from producing it (rule 7).
+
+The reasoning: "indistinguishable from one that does not exist" is not a status
+code derivable from the contract by pattern-matching. It requires choosing two
+requests whose *responses must be compared to each other* — a foreign reference
+and a nonexistent one — and asserting they are byte-identical. A generator
+optimising for plausible per-endpoint coverage has no reason to construct that
+comparison, and a false pass on the one property the exercise is built around is
+the worst available outcome. So a human wrote it, asserting what the contract
+promises rather than what the service does.
+
+That judgement paid twice. The test comparing the two responses is what
+establishes S1 as a leak *and* an enumeration oracle. And when B3 silently broke
+the login for two of those tests, the remaining ones still reported the failure.
+
+The second place I stopped deferring to the model is B6: what a response must
+look like is written down in the contract, so asking the model to remember to
+check it was the wrong division of labour.
+
+---
+
+## Three runs
+
+Command: `./scripts/three-runs.sh`. The container was started once and **not
+restarted**; the script prints `docker inspect .State.StartedAt` before the first
+run and after the last, and both read `2026-07-30T15:18:17.400024299Z`.
+
+| Run | Tests | Passed | Findings | Harness errors |
 |---|---|---|---|---|
-| ⟨FILL AFTER RUNNING⟩ | | | | |
+| 1 | 37 | 24 | 13 | 0 |
+| 2 | 37 | 24 | 13 | 0 |
+| 3 | 37 | 24 | 13 | 0 |
 
-**Judgement calls baked into the generated suite** (worth noting because they
-are where a "suite finding" could hide):
+Artifacts: `run-artifacts/run-{1,2,3}.{json,summary.txt,state.txt}`.
 
-- `login-malformed-400` sends a body missing `password` and expects `400`. If the
-  service returns `401` or `500` instead, confirm whether the contract's `400`
-  for "malformed request body" is what the service actually does — this is a
-  common place for a service to deviate. If the service is right and the
-  contract wording is loose, that is a **suite** finding; fix the assertion and
-  say so here.
-- `create-invoice-duplicate-ref-400` relies on `acme` already owning `INV-1001`
-  from the seed. It only holds because global setup reseeds first.
-- The generated suite deliberately does **not** cover the admin-only
-  `DELETE /users/v1/{username}` happy path (a `200`), only its `401`. Exercising
-  the `200` needs a throwaway victim account and cross-test ordering; it was left
-  out rather than made flaky. **Coverage gap, disclosed.**
+**Nothing differed.** Not the counts, not which tests failed, not the service's
+own state afterwards — `run-1.state.txt` and `run-3.state.txt` are identical.
 
-**Assertions changed to make a test pass:** ⟨FILL AFTER RUNNING — list any, with
-reasoning. If none, write "none."⟩
+### Why it is stable, demonstrated rather than asserted
 
----
+Global setup calls `GET /createdb` once per invocation, so each run starts from
+the seed regardless of what the previous one left behind. That is the whole
+reason, and it is checkable:
 
-## 3. Three runs against a service not restarted between them
+```bash
+curl -s localhost:9080/createdb            # start clean
+SKIP_RESET=1 npx playwright test           # run A: 24 passed, 13 findings
+SKIP_RESET=1 npx playwright test           # run B: 22 passed, 15 findings
+```
 
-Command: `./scripts/three-runs.sh` (reseeds the DB before each run; does **not**
-restart the container). Raw JSON saved under `run-artifacts/run-{1,2,3}.json`.
+Two extra failures appear in run B, both state collisions with run A:
 
-| Run | Contract pass/fail | Security pass/fail | Notes |
+| Test | Run A | Run B | Cause |
 |---|---|---|---|
-| 1 | ⟨FILL⟩ | ⟨FILL⟩ | |
-| 2 | ⟨FILL⟩ | ⟨FILL⟩ | |
-| 3 | ⟨FILL⟩ | ⟨FILL⟩ | |
+| `register-user-200` | `200` | `400` | the username run A registered still exists |
+| `add-new-invoice-200` | `200` | `400` | the invoice reference run A created still exists |
 
-**What moved, and why:** ⟨FILL AFTER RUNNING⟩
+Both are **suite** properties, not service bugs: the service is correctly
+rejecting a duplicate username and a duplicate invoice reference, exactly as the
+contract documents. The suite's create-cases use fixed identifiers, so without a
+reset they collide with themselves.
 
-If nothing moved, say so and attribute the stability to the design:
+This distinction is the trap in this exercise, so it is worth stating precisely.
+A suite like this can be made stable two ways — reset the state, or make every
+created identifier unique per run. This one resets. The consequence is that
+stability depends on `/createdb` continuing to work: if that endpoint broke,
+these runs would start diverging and the cause would *look* like a service bug in
+`register` or `invoices`, when it would in fact be a suite that never recovered
+its starting point. `SKIP_RESET=1` exists so that distinction can be checked in
+one command.
 
-- **State is normalised, not accumulated.** Global setup calls `GET /createdb`
-  before every `playwright test`, so run 2 does not see invoices created by run
-  1. The one mutating create-case uses a fresh reference (`INV-3001`) that the
-  reseed removes each time. This is the single most likely source of run-to-run
-  drift in a suite like this, and it is designed out.
-- **Single worker.** The service is single-process (Flask dev server); `workers`
-  is pinned to `1` so tests cannot race each other on shared state.
-- **No retries.** `retries: 0`, so a first-attempt failure is recorded rather
-  than masked. If a test is genuinely flaky, run 1–3 will show it.
-
-If something *did* move, the usual suspects to check, in order:
-
-1. **Token TTL.** `tokentimetolive` defaults to 300s. Tokens are warmed once in
-   global setup and reused; a slow run that crosses 300s would start returning
-   `401` on secured cases partway through. If you see auth failures appear only
-   in a later run, this is why — and it is a **suite** property (token caching),
-   not a service bug. Fix: refresh or re-warm tokens per run, or raise the TTL.
-2. **Reseed not applied.** If you ran `npx playwright test` without global setup
-   (e.g. pointed at a different config), the create-case's `INV-3001` would
-   collide on the second run and return `400`. The provided script avoids this.
-3. **A real nondeterministic service behaviour** — the interesting case. If a
-   documented endpoint returns different results across runs with identical
-   inputs and a clean DB, that is a **service** finding; capture both responses.
+`retries: 0` and `workers: 1` are deliberate: a first-attempt failure is recorded
+rather than retried away, and nothing races on the shared database of a
+single-process Flask service.
 
 ---
 
-## 4. Where the LLM did the work, and where it did not
+## CI
 
-- The LLM (via Groq, `openai/gpt-oss-120b` by default) proposed the contract
-  test cases as JSON. Its output was **not** trusted directly: `validate.ts`
-  gates every case against the catalog parsed from the contract.
-- Rejections from the last real generation run are in `agent/out/rejected.json`,
-  counted in `agent/out/manifest.json`. ⟨After running `npm run generate`, note
-  here how many cases the model proposed, how many were rejected, and the most
-  common rejection reason — this is direct evidence of the model inventing
-  endpoints or status codes and the guard catching it.⟩
-- The confidentiality suite was written by hand. The model was explicitly
-  instructed (see `agent/prompts/system.txt`, rule 7) not to attempt it, because
-  a security property stated as "indistinguishable from one that does not exist"
-  is not something a status-code-oriented generator establishes reliably.
+Green means: from a clean clone, with no secrets and no local state, the service
+came up and the committed suite ran end to end.
 
-## 5. Honesty ledger
+Green does **not** mean every assertion passed — against this service that would
+require weakening assertions, which is precisely what should not be done quietly.
+The gate is drawn on the same line this report has to hold:
 
-- The committed `tests/generated/` in this repository was rendered by
-  `npm run generate:offline` from `agent/fixtures/cases.seed.json` — a
-  hand-checked, contract-valid seed set — **not** from a live model call, so a
-  clean clone is CI-green without a key. The render and validation pipeline is
-  identical to the live path; only the source of the cases differs. Running
-  `npm run generate` with a Groq key replaces these files with the model's own
-  output. ⟨If you regenerated for submission, say so here and note the model and
-  date.⟩
+- an **assertion failure** is a finding about the service → published, not fatal
+- a **harness error** means the suite could not do its job → fatal
+
+`scripts/check-run.ts` classifies the run and writes the findings into the job
+summary. It was verified against a real 13-finding run (exit 0), a run with the
+service stopped (exit 1), and an injected harness error of the kind B1 produced
+(exit 1).
+
+The current pipeline is green and reports 13 findings.
+
+---
+
+## Attribution
+
+- The contract-coverage cases in `tests/generated/` were proposed by
+  `llama-3.3-70b-versatile` via Groq, from the prompts in `agent/prompts/`. Every
+  case was validated against the contract before being written;
+  `agent/out/manifest.json` and `agent/out/rejected.json` record what was
+  proposed, what was rejected and why.
+- The renderer, validator, harness, schema checker and CI gate are not model
+  output.
+- `tests/security/` is hand-written, deliberately.
+- This report was written from observed runs, with Claude used throughout for
+  implementation and review. Every reproduction command in it was executed.
