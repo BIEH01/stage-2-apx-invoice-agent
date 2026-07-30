@@ -8,8 +8,13 @@ import { BASE_URL, warmTokens } from "./client.ts";
  *    `playwright test` invocation starts from the same known point. This is
  *    what makes the three required runs directly comparable: run N does not
  *    inherit invoices created by run N-1.
- * 2. Warm the auth tokens for the three seed accounts so the (synchronous)
- *    authHeader() helper used by generated specs always has a token to hand.
+ * 2. Log in as all three seed accounts once. This does NOT prime anything the
+ *    tests use — globalSetup runs in the main process and tests run in
+ *    workers, so nothing cached here is visible to them (that mistaken
+ *    assumption is exactly what broke the previous version of this suite).
+ *    It is kept purely as an up-front check that the credentials hard-coded in
+ *    client.ts still match the service, so a drift fails once, loudly, here
+ *    instead of as a scattered cascade of 401s later.
  */
 export default async function globalSetup() {
   const ctx = await pwRequest.newContext({ baseURL: BASE_URL });
