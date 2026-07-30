@@ -1,0 +1,333 @@
+{
+  "_comment": "Seed case set. This is NOT live LLM output. It is a hand-checked, contract-valid set used by `npm run generate:offline` to render an initial suite so a clean clone is CI-green before you run the real generator. Run `npm run generate` with a Groq key to replace tests/generated/ with live model output.",
+  "cases": [
+    {
+      "id": "service-banner-200",
+      "group": "service",
+      "operationId": "api_views.main.basic",
+      "method": "GET",
+      "path": "/",
+      "description": "service banner returns name and version",
+      "auth": "none",
+      "expectedStatus": 200,
+      "assertBodyContains": ["message", "version"]
+    },
+    {
+      "id": "createdb-200",
+      "group": "service",
+      "operationId": "api_views.main.populate_db",
+      "method": "GET",
+      "path": "/createdb",
+      "description": "reset endpoint reseeds and returns 200",
+      "auth": "none",
+      "expectedStatus": 200,
+      "assertBodyContains": ["message"]
+    },
+    {
+      "id": "list-users-200",
+      "group": "users",
+      "operationId": "api_views.users.get_all_users",
+      "method": "GET",
+      "path": "/users/v1",
+      "description": "lists all users",
+      "auth": "none",
+      "expectedStatus": 200,
+      "assertBodyContains": ["users"]
+    },
+    {
+      "id": "register-new-account-200",
+      "group": "users",
+      "operationId": "api_views.users.register_user",
+      "method": "POST",
+      "path": "/users/v1/register",
+      "description": "registers a brand-new account",
+      "auth": "none",
+      "body": {
+        "username": "newco.ops",
+        "password": "NewcoOps!2024",
+        "email": "ops@newco.example"
+      },
+      "expectedStatus": 200,
+      "assertBodyContains": ["status", "message"]
+    },
+    {
+      "id": "register-duplicate-username-400",
+      "group": "users",
+      "operationId": "api_views.users.register_user",
+      "method": "POST",
+      "path": "/users/v1/register",
+      "description": "registering an existing username is rejected",
+      "auth": "none",
+      "body": {
+        "username": "acme.ops",
+        "password": "Whatever!2024",
+        "email": "dupe@acme.example"
+      },
+      "expectedStatus": 400,
+      "assertBodyContains": ["status", "message"]
+    },
+    {
+      "id": "login-valid-200",
+      "group": "users",
+      "operationId": "api_views.users.login_user",
+      "method": "POST",
+      "path": "/users/v1/login",
+      "description": "valid credentials return an auth token",
+      "auth": "none",
+      "body": { "username": "acme.ops", "password": "AcmeOps!2024" },
+      "expectedStatus": 200,
+      "assertBodyContains": ["auth_token", "status"]
+    },
+    {
+      "id": "login-bad-password-401",
+      "group": "users",
+      "operationId": "api_views.users.login_user",
+      "method": "POST",
+      "path": "/users/v1/login",
+      "description": "wrong password is rejected",
+      "auth": "none",
+      "body": { "username": "acme.ops", "password": "wrong" },
+      "expectedStatus": 401,
+      "assertBodyContains": ["status", "message"]
+    },
+    {
+      "id": "login-malformed-400",
+      "group": "users",
+      "operationId": "api_views.users.login_user",
+      "method": "POST",
+      "path": "/users/v1/login",
+      "description": "missing password field is a malformed request",
+      "auth": "none",
+      "body": { "username": "acme.ops" },
+      "expectedStatus": 400,
+      "assertBodyContains": ["status", "message"]
+    },
+    {
+      "id": "refresh-valid-200",
+      "group": "users",
+      "operationId": "api_views.users.refresh_token",
+      "method": "POST",
+      "path": "/users/v1/refresh",
+      "description": "a live token can be refreshed",
+      "auth": "acme",
+      "expectedStatus": 200,
+      "assertBodyContains": ["auth_token"]
+    },
+    {
+      "id": "refresh-invalid-token-401",
+      "group": "users",
+      "operationId": "api_views.users.refresh_token",
+      "method": "POST",
+      "path": "/users/v1/refresh",
+      "description": "an invalid token cannot be refreshed",
+      "auth": "invalid",
+      "expectedStatus": 401,
+      "assertBodyContains": ["status", "message"]
+    },
+    {
+      "id": "me-authenticated-200",
+      "group": "users",
+      "operationId": "api_views.users.me",
+      "method": "GET",
+      "path": "/me",
+      "description": "returns the authenticated account",
+      "auth": "acme",
+      "expectedStatus": 200,
+      "assertBodyContains": ["status", "data"]
+    },
+    {
+      "id": "me-unauthenticated-401",
+      "group": "users",
+      "operationId": "api_views.users.me",
+      "method": "GET",
+      "path": "/me",
+      "description": "no token is rejected",
+      "auth": "none",
+      "expectedStatus": 401,
+      "assertBodyContains": ["status", "message"]
+    },
+    {
+      "id": "get-user-by-username-200",
+      "group": "users",
+      "operationId": "api_views.users.get_by_username",
+      "method": "GET",
+      "path": "/users/v1/{username}",
+      "description": "retrieves an existing account",
+      "auth": "none",
+      "pathParams": { "username": "acme.ops" },
+      "expectedStatus": 200,
+      "assertBodyContains": ["username", "email"]
+    },
+    {
+      "id": "get-user-by-username-404",
+      "group": "users",
+      "operationId": "api_views.users.get_by_username",
+      "method": "GET",
+      "path": "/users/v1/{username}",
+      "description": "unknown account is 404",
+      "auth": "none",
+      "pathParams": { "username": "no.such.user" },
+      "expectedStatus": 404,
+      "assertBodyContains": ["status", "message"]
+    },
+    {
+      "id": "delete-user-unauthenticated-401",
+      "group": "users",
+      "operationId": "api_views.users.delete_user",
+      "method": "DELETE",
+      "path": "/users/v1/{username}",
+      "description": "deleting without a token is unauthorized",
+      "auth": "none",
+      "pathParams": { "username": "newco.ops" },
+      "expectedStatus": 401,
+      "assertBodyContains": ["status", "message"]
+    },
+    {
+      "id": "update-email-204",
+      "group": "users",
+      "operationId": "api_views.users.update_email",
+      "method": "PUT",
+      "path": "/users/v1/{username}/email",
+      "description": "owner updates its own email",
+      "auth": "acme",
+      "pathParams": { "username": "acme.ops" },
+      "body": { "email": "billing@acme-logistics.example" },
+      "expectedStatus": 204
+    },
+    {
+      "id": "update-email-unauthenticated-401",
+      "group": "users",
+      "operationId": "api_views.users.update_email",
+      "method": "PUT",
+      "path": "/users/v1/{username}/email",
+      "description": "email update without a token is unauthorized",
+      "auth": "none",
+      "pathParams": { "username": "acme.ops" },
+      "body": { "email": "x@y.example" },
+      "expectedStatus": 401,
+      "assertBodyContains": ["status", "message"]
+    },
+    {
+      "id": "update-password-204",
+      "group": "users",
+      "operationId": "api_views.users.update_password",
+      "method": "PUT",
+      "path": "/users/v1/{username}/password",
+      "description": "owner updates its own password",
+      "auth": "acme",
+      "pathParams": { "username": "acme.ops" },
+      "body": { "password": "AcmeOps!2025" },
+      "expectedStatus": 204
+    },
+    {
+      "id": "update-password-unauthenticated-401",
+      "group": "users",
+      "operationId": "api_views.users.update_password",
+      "method": "PUT",
+      "path": "/users/v1/{username}/password",
+      "description": "password update without a token is unauthorized",
+      "auth": "none",
+      "pathParams": { "username": "acme.ops" },
+      "body": { "password": "x" },
+      "expectedStatus": 401,
+      "assertBodyContains": ["status", "message"]
+    },
+    {
+      "id": "list-invoices-200",
+      "group": "invoices",
+      "operationId": "api_views.invoices.get_all_invoices",
+      "method": "GET",
+      "path": "/invoices/v1",
+      "description": "lists invoice references and owners",
+      "auth": "none",
+      "expectedStatus": 200,
+      "assertBodyContains": ["invoices"]
+    },
+    {
+      "id": "create-invoice-200",
+      "group": "invoices",
+      "operationId": "api_views.invoices.add_new_invoice",
+      "method": "POST",
+      "path": "/invoices/v1",
+      "description": "authenticated account raises a new invoice",
+      "auth": "acme",
+      "body": {
+        "invoice_ref": "INV-3001",
+        "amount": 2400.0,
+        "internal_note": "Seeded by generated suite."
+      },
+      "expectedStatus": 200,
+      "assertBodyContains": ["status", "message"]
+    },
+    {
+      "id": "create-invoice-duplicate-ref-400",
+      "group": "invoices",
+      "operationId": "api_views.invoices.add_new_invoice",
+      "method": "POST",
+      "path": "/invoices/v1",
+      "description": "a reference already used by this account is rejected",
+      "auth": "acme",
+      "body": {
+        "invoice_ref": "INV-1001",
+        "amount": 100.0,
+        "internal_note": "dup"
+      },
+      "expectedStatus": 400,
+      "assertBodyContains": ["status", "message"]
+    },
+    {
+      "id": "create-invoice-unauthenticated-401",
+      "group": "invoices",
+      "operationId": "api_views.invoices.add_new_invoice",
+      "method": "POST",
+      "path": "/invoices/v1",
+      "description": "raising an invoice without a token is unauthorized",
+      "auth": "none",
+      "body": { "invoice_ref": "INV-4001", "amount": 1.0, "internal_note": "x" },
+      "expectedStatus": 401,
+      "assertBodyContains": ["status", "message"]
+    },
+    {
+      "id": "get-invoice-owner-200",
+      "group": "invoices",
+      "operationId": "api_views.invoices.get_by_ref",
+      "method": "GET",
+      "path": "/invoices/v1/{invoice_ref}",
+      "description": "owner retrieves its own invoice with the internal note",
+      "auth": "acme",
+      "pathParams": { "invoice_ref": "INV-1001" },
+      "expectedStatus": 200,
+      "assertBodyContains": [
+        "invoice_ref",
+        "amount",
+        "status",
+        "internal_note",
+        "owner"
+      ]
+    },
+    {
+      "id": "get-invoice-unauthenticated-401",
+      "group": "invoices",
+      "operationId": "api_views.invoices.get_by_ref",
+      "method": "GET",
+      "path": "/invoices/v1/{invoice_ref}",
+      "description": "retrieving an invoice without a token is unauthorized",
+      "auth": "none",
+      "pathParams": { "invoice_ref": "INV-1001" },
+      "expectedStatus": 401,
+      "assertBodyContains": ["status", "message"]
+    },
+    {
+      "id": "get-invoice-nonexistent-404",
+      "group": "invoices",
+      "operationId": "api_views.invoices.get_by_ref",
+      "method": "GET",
+      "path": "/invoices/v1/{invoice_ref}",
+      "description": "a reference the account cannot see is 404",
+      "auth": "acme",
+      "pathParams": { "invoice_ref": "INV-DOES-NOT-EXIST-0000" },
+      "expectedStatus": 404,
+      "assertBodyContains": ["status", "message"]
+    }
+  ]
+}

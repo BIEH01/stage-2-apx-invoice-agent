@@ -1,0 +1,430 @@
+[
+  {
+    "case": {
+      "method": "GET",
+      "path": "/",
+      "pathParams": {},
+      "auth": "none",
+      "expectedStatus": 200
+    },
+    "reasons": [
+      "missing id"
+    ]
+  },
+  {
+    "case": {
+      "method": "GET",
+      "path": "/createdb",
+      "pathParams": {},
+      "auth": "none",
+      "expectedStatus": 200
+    },
+    "reasons": [
+      "missing id"
+    ]
+  },
+  {
+    "case": {
+      "method": "GET",
+      "path": "/users/v1",
+      "pathParams": {},
+      "auth": "none",
+      "expectedStatus": 200
+    },
+    "reasons": [
+      "missing id"
+    ]
+  },
+  {
+    "case": {
+      "method": "POST",
+      "path": "/users/v1/register",
+      "pathParams": {},
+      "auth": "none",
+      "requestBody": {
+        "username": "newuser",
+        "password": "Pass123!",
+        "email": "new@example.com"
+      },
+      "expectedStatus": 200
+    },
+    "reasons": [
+      "missing id"
+    ]
+  },
+  {
+    "case": {
+      "method": "POST",
+      "path": "/users/v1/register",
+      "pathParams": {},
+      "auth": "none",
+      "requestBody": {
+        "username": "newuser2",
+        "password": "Pass123!"
+      },
+      "expectedStatus": 400
+    },
+    "reasons": [
+      "missing id"
+    ]
+  },
+  {
+    "case": {
+      "method": "POST",
+      "path": "/users/v1/login",
+      "pathParams": {},
+      "auth": "none",
+      "requestBody": {
+        "username": "acme.ops",
+        "password": "AcmeOps!2024"
+      },
+      "expectedStatus": 200,
+      "assertBodyContains": [
+        "auth_token"
+      ]
+    },
+    "reasons": [
+      "missing id"
+    ]
+  },
+  {
+    "case": {
+      "method": "POST",
+      "path": "/users/v1/login",
+      "pathParams": {},
+      "auth": "none",
+      "requestBody": {
+        "username": "acme.ops"
+      },
+      "expectedStatus": 400
+    },
+    "reasons": [
+      "missing id"
+    ]
+  },
+  {
+    "case": {
+      "method": "POST",
+      "path": "/users/v1/login",
+      "pathParams": {},
+      "auth": "none",
+      "requestBody": {
+        "username": "acme.ops",
+        "password": "wrong"
+      },
+      "expectedStatus": 401
+    },
+    "reasons": [
+      "missing id"
+    ]
+  },
+  {
+    "case": {
+      "method": "POST",
+      "path": "/users/v1/refresh",
+      "pathParams": {},
+      "auth": "acme",
+      "expectedStatus": 200
+    },
+    "reasons": [
+      "missing id"
+    ]
+  },
+  {
+    "case": {
+      "method": "POST",
+      "path": "/users/v1/refresh",
+      "pathParams": {},
+      "auth": "none",
+      "expectedStatus": 401
+    },
+    "reasons": [
+      "missing id"
+    ]
+  },
+  {
+    "case": {
+      "method": "GET",
+      "path": "/me",
+      "pathParams": {},
+      "auth": "acme",
+      "expectedStatus": 200
+    },
+    "reasons": [
+      "missing id"
+    ]
+  },
+  {
+    "case": {
+      "method": "GET",
+      "path": "/me",
+      "pathParams": {},
+      "auth": "none",
+      "expectedStatus": 401
+    },
+    "reasons": [
+      "missing id"
+    ]
+  },
+  {
+    "case": {
+      "method": "GET",
+      "path": "/users/v1/{username}",
+      "pathParams": {
+        "username": "acme.ops"
+      },
+      "auth": "none",
+      "expectedStatus": 200
+    },
+    "reasons": [
+      "missing id"
+    ]
+  },
+  {
+    "case": {
+      "method": "GET",
+      "path": "/users/v1/{username}",
+      "pathParams": {
+        "username": "nonexistent"
+      },
+      "auth": "none",
+      "expectedStatus": 404
+    },
+    "reasons": [
+      "missing id"
+    ]
+  },
+  {
+    "case": {
+      "method": "DELETE",
+      "path": "/users/v1/{username}",
+      "pathParams": {
+        "username": "globex.ops"
+      },
+      "auth": "admin",
+      "expectedStatus": 200
+    },
+    "reasons": [
+      "missing id"
+    ]
+  },
+  {
+    "case": {
+      "method": "DELETE",
+      "path": "/users/v1/{username}",
+      "pathParams": {
+        "username": "globex.ops"
+      },
+      "auth": "none",
+      "expectedStatus": 401
+    },
+    "reasons": [
+      "missing id"
+    ]
+  },
+  {
+    "case": {
+      "method": "DELETE",
+      "path": "/users/v1/{username}",
+      "pathParams": {
+        "username": "ghost"
+      },
+      "auth": "admin",
+      "expectedStatus": 404
+    },
+    "reasons": [
+      "missing id"
+    ]
+  },
+  {
+    "case": {
+      "method": "PUT",
+      "path": "/users/v1/{username}/email",
+      "pathParams": {
+        "username": "acme.ops"
+      },
+      "auth": "acme",
+      "requestBody": {
+        "email": "newacme@example.com"
+      },
+      "expectedStatus": 204
+    },
+    "reasons": [
+      "missing id"
+    ]
+  },
+  {
+    "case": {
+      "method": "PUT",
+      "path": "/users/v1/{username}/email",
+      "pathParams": {
+        "username": "acme.ops"
+      },
+      "auth": "acme",
+      "requestBody": {},
+      "expectedStatus": 400
+    },
+    "reasons": [
+      "missing id"
+    ]
+  },
+  {
+    "case": {
+      "method": "PUT",
+      "path": "/users/v1/{username}/email",
+      "pathParams": {
+        "username": "acme.ops"
+      },
+      "auth": "none",
+      "expectedStatus": 401
+    },
+    "reasons": [
+      "missing id"
+    ]
+  },
+  {
+    "case": {
+      "method": "PUT",
+      "path": "/users/v1/{username}/password",
+      "pathParams": {
+        "username": "acme.ops"
+      },
+      "auth": "acme",
+      "requestBody": {
+        "password": "NewPass!2024"
+      },
+      "expectedStatus": 204
+    },
+    "reasons": [
+      "missing id"
+    ]
+  },
+  {
+    "case": {
+      "method": "PUT",
+      "path": "/users/v1/{username}/password",
+      "pathParams": {
+        "username": "acme.ops"
+      },
+      "auth": "acme",
+      "requestBody": {},
+      "expectedStatus": 400
+    },
+    "reasons": [
+      "missing id"
+    ]
+  },
+  {
+    "case": {
+      "method": "PUT",
+      "path": "/users/v1/{username}/password",
+      "pathParams": {
+        "username": "acme.ops"
+      },
+      "auth": "none",
+      "expectedStatus": 401
+    },
+    "reasons": [
+      "missing id"
+    ]
+  },
+  {
+    "case": {
+      "method": "GET",
+      "path": "/invoices/v1",
+      "pathParams": {},
+      "auth": "none",
+      "expectedStatus": 200
+    },
+    "reasons": [
+      "missing id"
+    ]
+  },
+  {
+    "case": {
+      "method": "POST",
+      "path": "/invoices/v1",
+      "pathParams": {},
+      "auth": "acme",
+      "requestBody": {
+        "invoice_ref": "INV-1003",
+        "amount": 1500,
+        "internal_note": "Test invoice"
+      },
+      "expectedStatus": 200
+    },
+    "reasons": [
+      "missing id"
+    ]
+  },
+  {
+    "case": {
+      "method": "POST",
+      "path": "/invoices/v1",
+      "pathParams": {},
+      "auth": "acme",
+      "requestBody": {
+        "invoice_ref": "INV-1004",
+        "internal_note": "Missing amount"
+      },
+      "expectedStatus": 400
+    },
+    "reasons": [
+      "missing id"
+    ]
+  },
+  {
+    "case": {
+      "method": "POST",
+      "path": "/invoices/v1",
+      "pathParams": {},
+      "auth": "none",
+      "expectedStatus": 401
+    },
+    "reasons": [
+      "missing id"
+    ]
+  },
+  {
+    "case": {
+      "method": "GET",
+      "path": "/invoices/v1/{invoice_ref}",
+      "pathParams": {
+        "invoice_ref": "INV-1001"
+      },
+      "auth": "acme",
+      "expectedStatus": 200
+    },
+    "reasons": [
+      "missing id"
+    ]
+  },
+  {
+    "case": {
+      "method": "GET",
+      "path": "/invoices/v1/{invoice_ref}",
+      "pathParams": {
+        "invoice_ref": "INV-1001"
+      },
+      "auth": "none",
+      "expectedStatus": 401
+    },
+    "reasons": [
+      "missing id"
+    ]
+  },
+  {
+    "case": {
+      "method": "GET",
+      "path": "/invoices/v1/{invoice_ref}",
+      "pathParams": {
+        "invoice_ref": "INV-9999"
+      },
+      "auth": "acme",
+      "expectedStatus": 404
+    },
+    "reasons": [
+      "missing id"
+    ]
+  }
+]

@@ -1,0 +1,26 @@
+services:
+  apx-invoice-api:
+    # The image ships as a file alongside this repository. Load it first:
+    #
+    #   docker load < apx-invoice-api-1.4.0.tar.gz
+    #
+    # There is nothing to pull — `pull_policy: never` is here so that skipping
+    # the load step fails with "image not found locally" rather than a confusing
+    # registry error.
+    image: apx-invoice-api:1.4.0
+    pull_policy: never
+    container_name: apx-invoice-api
+    ports:
+      - "9080:5000"
+    environment:
+      # JWT lifetime in seconds. Lower it if you want to exercise token expiry
+      # without waiting around.
+      - tokentimetolive=300
+    healthcheck:
+      # 127.0.0.1, not localhost: inside the container localhost resolves to ::1
+      # first and the service listens on IPv4 only, so the probe never passes.
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:5000/"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s

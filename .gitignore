@@ -1,0 +1,9 @@
+node_modules/
+playwright-report/
+test-results/
+.env
+*.log
+
+# The generator's raw LLM output is committed on purpose (see agent/out/),
+# EXCEPT the transient debug dump which is not needed to reproduce a run.
+agent/out/raw-response.*.json

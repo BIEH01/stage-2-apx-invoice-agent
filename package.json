@@ -1,0 +1,24 @@
+{
+  "name": "apx-invoice-testing-agent",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Contract-driven Playwright API testing agent for apx-invoice-api. An LLM (via Groq) turns the OpenAPI contract into structured test cases; deterministic code renders them into an executable, committed Playwright suite.",
+  "type": "module",
+  "scripts": {
+    "generate": "tsx agent/generate.ts",
+    "test": "playwright test",
+    "test:report": "playwright show-report",
+    "reset": "curl -s http://localhost:9080/createdb && echo",
+    "typecheck": "tsc --noEmit",
+    "generate:offline": "tsx agent/generate-offline.ts",
+    "validate:demo": "tsx agent/validate-demo.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.48.0",
+    "@types/node": "^22.7.0",
+    "groq-sdk": "^0.9.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "yaml": "^2.5.0"
+  }
+}

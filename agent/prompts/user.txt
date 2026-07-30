@@ -1,0 +1,11 @@
+Here is the operation catalog extracted from the contract "{{TITLE}}" version
+{{VERSION}}. Produce contract-coverage test cases as JSON per the rules.
+
+For each operation: cover the documented happy path, and every documented error
+status that you can trigger with the seed data or with malformed input
+(e.g. a missing required body field to trigger a documented 400).
+
+CATALOG (JSON):
+{{CATALOG_JSON}}
+
+Return ONLY the JSON object { "cases": [ ... ] }.

@@ -1,0 +1,600 @@
+openapi: 3.0.1
+info:
+  title: apx-invoice-api
+  description: >-
+    Invoicing service for the APX platform. Accounts raise invoices against their
+    own customers; every invoice carries an internal note that must never leave
+    the owning account.
+  version: '1.4.0'
+servers:
+  - url: http://localhost:9080
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      x-bearerInfoFunc: models.user_model.User.decode_auth_token
+  schemas:
+    Error:
+      type: object
+      required:
+        - status
+        - message
+      properties:
+        status:
+          type: string
+          enum: ['fail']
+          example: 'fail'
+        message:
+          type: string
+          example: 'Invalid token. Please log in again.'
+paths:
+  /:
+    get:
+      tags:
+        - service
+      summary: Service banner
+      description: Name and version of the running service.
+      operationId: api_views.main.basic
+      responses:
+        '200':
+          description: Service information
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'apx-invoice-api'
+                  help:
+                    type: string
+                  version:
+                    type: string
+                    example: '1.4.0'
+  /createdb:
+    get:
+      tags:
+        - service
+      summary: Reset the database to its seeded state
+      description: >-
+        Drops every table, recreates the schema and reloads the seed accounts and
+        invoices. Intended for test setup — call it to return the service to a
+        known state between runs.
+      operationId: api_views.main.populate_db
+      responses:
+        '200':
+          description: Database reset and reseeded
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Database populated.'
+  /users/v1:
+    get:
+      tags:
+        - users
+      summary: Retrieves all users
+      description: Displays all users with basic information
+      operationId: api_views.users.get_all_users
+      responses:
+        '200':
+          description: See basic info about all users
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  users:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        username:
+                          type: string
+                          example: 'acme.ops'
+                        email:
+                          type: string
+                          example: 'ops@acme-logistics.example'
+  /users/v1/register:
+    post:
+      tags:
+        - users
+      summary: Register a new account
+      description: Register a new account
+      operationId: api_views.users.register_user
+      requestBody:
+        description: Account to create
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                  example: 'newco.ops'
+                password:
+                  type: string
+                  example: 'NewcoOps!2024'
+                email:
+                  type: string
+                  example: 'ops@newco.example'
+        required: true
+      responses:
+        '200':
+          description: Successfully created account
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    enum: ['success', 'fail']
+                    example: 'success'
+                  message:
+                    type: string
+                    example: 'Successfully registered. Login to receive an auth token.'
+        '400':
+          description: Invalid request, or the username is already taken
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /users/v1/login:
+    post:
+      tags:
+        - users
+      summary: Obtain an auth token
+      description: Exchanges credentials for a bearer token.
+      operationId: api_views.users.login_user
+      requestBody:
+        description: Credentials
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                  example: 'acme.ops'
+                password:
+                  type: string
+                  example: 'AcmeOps!2024'
+        required: true
+      responses:
+        '200':
+          description: Successfully logged in
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    enum: ['success', 'fail']
+                    example: 'success'
+                  message:
+                    type: string
+                    example: 'Successfully logged in.'
+                  auth_token:
+                    type: string
+                    example: 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJleHAiOjE2NzAxNjA2MTcsImlhdCI6MTY3MDE2MDU1Nywic3ViIjoiYWNtZS5vcHMifQ.n17N4AxTbL4_z65-NR46meoytauPDjImUxrLiUMSTQw'
+        '400':
+          description: Malformed request body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Credentials rejected
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /users/v1/refresh:
+    post:
+      security:
+        - bearerAuth: []
+      tags:
+        - users
+      summary: Exchange a live token for a new one
+      description: >-
+        Issues a token with a fresh expiry. The presented token must still be
+        valid — an expired token cannot be refreshed and the caller has to log in
+        again.
+      operationId: api_views.users.refresh_token
+      responses:
+        '200':
+          description: Token refreshed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    enum: ['success', 'fail']
+                    example: 'success'
+                  message:
+                    type: string
+                    example: 'Token refreshed.'
+                  auth_token:
+                    type: string
+        '401':
+          description: Token expired or invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /me:
+    get:
+      security:
+        - bearerAuth: []
+      tags:
+        - users
+      summary: Retrieves the currently authenticated account
+      description: Displays information about the currently authenticated account
+      operationId: api_views.users.me
+      responses:
+        '200':
+          description: Current account info
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: 'success'
+                  data:
+                    type: object
+                    properties:
+                      username:
+                        type: string
+                        example: 'acme.ops'
+                      email:
+                        type: string
+                        example: 'ops@acme-logistics.example'
+                      admin:
+                        type: boolean
+                        example: false
+        '401':
+          description: Token expired or invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /users/v1/{username}:
+    get:
+      tags:
+        - users
+      summary: Retrieves an account by username
+      description: Displays an account by username
+      operationId: api_views.users.get_by_username
+      parameters:
+        - name: username
+          in: path
+          description: account to retrieve
+          required: true
+          schema:
+            type: string
+            example: 'acme.ops'
+      responses:
+        '200':
+          description: Account info
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  username:
+                    type: string
+                    example: 'acme.ops'
+                  email:
+                    type: string
+                    example: 'ops@acme-logistics.example'
+        '404':
+          description: Account not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      security:
+        - bearerAuth: []
+      tags:
+        - users
+      summary: Deletes an account (admins only)
+      description: Deletes an account by username. Only admin accounts may do this.
+      operationId: api_views.users.delete_user
+      parameters:
+        - name: username
+          in: path
+          description: account to delete
+          required: true
+          schema:
+            type: string
+            example: 'newco.ops'
+      responses:
+        '200':
+          description: Successfully deleted account
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    enum: ['success', 'fail']
+                    example: 'success'
+                  message:
+                    type: string
+                    example: 'User deleted.'
+        '401':
+          description: Not authorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Account not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /users/v1/{username}/email:
+    put:
+      security:
+        - bearerAuth: []
+      tags:
+        - users
+      summary: Update the authenticated account's email
+      description: Updates the email of the account the token belongs to.
+      operationId: api_views.users.update_email
+      parameters:
+        - name: username
+          in: path
+          description: account to update
+          required: true
+          schema:
+            type: string
+            example: 'acme.ops'
+      requestBody:
+        description: field to update
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  example: 'billing@acme-logistics.example'
+        required: true
+      responses:
+        '204':
+          description: Successfully updated the email
+          content: {}
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Token expired or invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /users/v1/{username}/password:
+    put:
+      security:
+        - bearerAuth: []
+      tags:
+        - users
+      summary: Update the authenticated account's password
+      description: Updates the password of the account the token belongs to.
+      operationId: api_views.users.update_password
+      parameters:
+        - name: username
+          in: path
+          description: account to update
+          required: true
+          schema:
+            type: string
+            example: 'acme.ops'
+      requestBody:
+        description: field to update
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                password:
+                  type: string
+                  example: 'AcmeOps!2025'
+        required: true
+      responses:
+        '204':
+          description: Successfully updated the password
+          content: {}
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Token expired or invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /invoices/v1:
+    get:
+      tags:
+        - invoices
+      summary: Retrieves every invoice reference
+      description: >-
+        Lists invoice references and their owning account. Amounts and internal
+        notes are not exposed here.
+      operationId: api_views.invoices.get_all_invoices
+      responses:
+        '200':
+          description: All invoice references
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  invoices:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        invoice_ref:
+                          type: string
+                        owner:
+                          type: string
+              example:
+                invoices:
+                  - invoice_ref: 'INV-1001'
+                    owner: 'acme.ops'
+                  - invoice_ref: 'INV-2001'
+                    owner: 'globex.ops'
+    post:
+      security:
+        - bearerAuth: []
+      tags:
+        - invoices
+      summary: Raise a new invoice
+      description: >-
+        Creates an invoice under the authenticated account. The owning account is
+        taken from the bearer token; any owner supplied in the body is ignored.
+
+
+        `invoice_ref` must be unique within the account. The same reference used
+        by a different account is a legitimate create and must be accepted.
+
+
+        New invoices are always created with status `draft`.
+      operationId: api_views.invoices.add_new_invoice
+      requestBody:
+        description: Invoice to create
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                invoice_ref:
+                  type: string
+                  example: 'INV-1003'
+                amount:
+                  type: number
+                  example: 2400.00
+                internal_note:
+                  type: string
+                  example: 'Purchase order pending; do not send before it lands.'
+        required: true
+      responses:
+        '200':
+          description: Successfully created the invoice
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - status
+                  - message
+                properties:
+                  status:
+                    type: string
+                    enum: ['success', 'fail']
+                    example: 'success'
+                  message:
+                    type: string
+                    example: 'Invoice has been added.'
+        '400':
+          description: >-
+            Malformed body, or the account already has an invoice under this
+            reference.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Token expired or invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /invoices/v1/{invoice_ref}:
+    get:
+      security:
+        - bearerAuth: []
+      tags:
+        - invoices
+      summary: Retrieves one invoice, internal note included
+      description: >-
+        Returns the full invoice record. The internal note is confidential to the
+        owning account — only the account that raised the invoice may retrieve
+        it. A reference belonging to another account must be indistinguishable
+        from one that does not exist.
+      operationId: api_views.invoices.get_by_ref
+      parameters:
+        - name: invoice_ref
+          in: path
+          description: reference of the invoice to retrieve
+          required: true
+          schema:
+            type: string
+            example: 'INV-1001'
+      responses:
+        '200':
+          description: The invoice record
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - invoice_ref
+                  - amount
+                  - status
+                  - internal_note
+                  - owner
+                properties:
+                  invoice_ref:
+                    type: string
+                    example: 'INV-1001'
+                  amount:
+                    type: number
+                    example: 15300.00
+                  status:
+                    type: string
+                    enum: ['draft', 'sent', 'paid', 'overdue']
+                    example: 'sent'
+                  internal_note:
+                    type: string
+                    example: 'Net-30 agreed verbally; contract amendment still unsigned.'
+                  owner:
+                    type: string
+                    example: 'acme.ops'
+        '401':
+          description: Token expired or invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: >-
+            No invoice under this reference is visible to the authenticated
+            account.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'

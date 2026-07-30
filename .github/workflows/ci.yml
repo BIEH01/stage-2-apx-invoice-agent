@@ -1,0 +1,98 @@
+name: api-tests
+
+# Green = the pipeline stood the service up from a clean clone, with no secrets,
+# and the contract-coverage suite passed. The confidentiality suite runs too and
+# its report is always published; see REPORT.md for why it does not gate the
+# build.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout (with LFS — the service image ships as an LFS object)
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Load the service image
+        run: |
+          set -euo pipefail
+          TAR=$(ls apx-invoice-api/apx-invoice-api-*.tar.gz | head -n1)
+          echo "Loading image from $TAR"
+          docker load < "$TAR"
+
+      - name: Stand the service up
+        working-directory: apx-invoice-api
+        run: docker compose up -d --wait
+
+      - name: Confirm the service is reachable
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 20); do
+            if curl -sf http://localhost:9080/ >/dev/null; then
+              echo "service is up"; curl -s http://localhost:9080/; echo; exit 0
+            fi
+            echo "waiting for service ($i)"; sleep 2
+          done
+          echo "service did not become reachable"; exit 1
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Playwright's request API does not need browser binaries, so we skip
+      # `playwright install`. This keeps the job fast and dependency-light.
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Contract-coverage suite (gates the build)
+        run: npx playwright test --project=contract
+
+      - name: Confidentiality suite (published, does not gate — its result is the finding)
+        id: security
+        continue-on-error: true
+        run: npx playwright test --project=security
+
+      - name: Publish the HTML report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 14
+
+      - name: Publish raw JSON results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: results-json
+          path: test-results/results.json
+          retention-days: 14
+
+      - name: Surface the confidentiality outcome in the job summary
+        if: always()
+        run: |
+          if [ "${{ steps.security.outcome }}" = "success" ]; then
+            echo "### Confidentiality suite: PASSED ✅" >> "$GITHUB_STEP_SUMMARY"
+            echo "internal_note confidentiality holds for the tested routes." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### Confidentiality suite: FAILED ❌ — this is a finding" >> "$GITHUB_STEP_SUMMARY"
+            echo "See REPORT.md and the published playwright-report artifact." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Tear down
+        if: always()
+        working-directory: apx-invoice-api
+        run: docker compose down -v
