@@ -26,6 +26,15 @@ export interface Operation {
   /** Top-level property names of the request body, if any, e.g. ["username","password"] */
   requestBodyProps: string[];
   hasRequestBody: boolean;
+  /**
+   * The contract's JSON schema for each documented status, with `$ref`s
+   * resolved, keyed by status code. Statuses that document no JSON body (a
+   * bare 204, or `content: {}`) are absent.
+   *
+   * This is what lets the renderer assert response *shape* against the
+   * contract rather than leaving it to whatever the model happened to think of.
+   */
+  responseSchemas: Record<number, unknown>;
 }
 
 export interface Catalog {
@@ -35,6 +44,37 @@ export interface Catalog {
 }
 
 const METHODS = ["get", "post", "put", "delete"] as const;
+
+/**
+ * Inlines `$ref` pointers so the emitted schema stands alone.
+ *
+ * This contract only uses local component refs (`#/components/schemas/Error`),
+ * which is all that is handled: anything else is left as-is rather than
+ * guessed at. `seen` breaks cycles — a self-referential schema would otherwise
+ * recurse forever.
+ */
+function resolveRefs(node: unknown, doc: any, seen = new Set<string>()): unknown {
+  if (Array.isArray(node)) return node.map((n) => resolveRefs(n, doc, seen));
+  if (!node || typeof node !== "object") return node;
+
+  const obj = node as Record<string, unknown>;
+  const ref = obj.$ref;
+  if (typeof ref === "string") {
+    if (!ref.startsWith("#/") || seen.has(ref)) return {};
+    const target = ref
+      .slice(2)
+      .split("/")
+      .reduce<any>((acc, key) => acc?.[key], doc);
+    if (target === undefined) return {};
+    return resolveRefs(target, doc, new Set([...seen, ref]));
+  }
+
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(obj)) {
+    out[key] = resolveRefs(value, doc, seen);
+  }
+  return out;
+}
 
 export function loadCatalog(specPath: string): Catalog {
   const doc = parse(readFileSync(specPath, "utf8"));
@@ -49,6 +89,16 @@ export function loadCatalog(specPath: string): Catalog {
         .map((s) => Number.parseInt(s, 10))
         .filter((n) => !Number.isNaN(n))
         .sort((a, b) => a - b);
+
+      const responseSchemas: Record<number, unknown> = {};
+      for (const [statusKey, response] of Object.entries<any>(
+        op.responses ?? {},
+      )) {
+        const status = Number.parseInt(statusKey, 10);
+        if (Number.isNaN(status)) continue;
+        const schema = response?.content?.["application/json"]?.schema;
+        if (schema) responseSchemas[status] = resolveRefs(schema, doc);
+      }
 
       const requiresAuth = Array.isArray(op.security)
         ? op.security.some((s: Record<string, unknown>) => "bearerAuth" in s)
@@ -75,6 +125,7 @@ export function loadCatalog(specPath: string): Catalog {
         pathParams,
         requestBodyProps,
         hasRequestBody: Boolean(op.requestBody),
+        responseSchemas,
       });
     }
   }

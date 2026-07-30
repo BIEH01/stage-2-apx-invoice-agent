@@ -1,0 +1,560 @@
+{
+  "api_views.main.basic:200": {
+    "type": "object",
+    "properties": {
+      "message": {
+        "type": "string",
+        "example": "apx-invoice-api"
+      },
+      "help": {
+        "type": "string"
+      },
+      "version": {
+        "type": "string",
+        "example": "1.4.0"
+      }
+    }
+  },
+  "api_views.main.populate_db:200": {
+    "type": "object",
+    "properties": {
+      "message": {
+        "type": "string",
+        "example": "Database populated."
+      }
+    }
+  },
+  "api_views.users.get_all_users:200": {
+    "type": "object",
+    "properties": {
+      "users": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "username": {
+              "type": "string",
+              "example": "acme.ops"
+            },
+            "email": {
+              "type": "string",
+              "example": "ops@acme-logistics.example"
+            }
+          }
+        }
+      }
+    }
+  },
+  "api_views.users.register_user:200": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "success",
+          "fail"
+        ],
+        "example": "success"
+      },
+      "message": {
+        "type": "string",
+        "example": "Successfully registered. Login to receive an auth token."
+      }
+    }
+  },
+  "api_views.users.register_user:400": {
+    "type": "object",
+    "required": [
+      "status",
+      "message"
+    ],
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "fail"
+        ],
+        "example": "fail"
+      },
+      "message": {
+        "type": "string",
+        "example": "Invalid token. Please log in again."
+      }
+    }
+  },
+  "api_views.users.login_user:200": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "success",
+          "fail"
+        ],
+        "example": "success"
+      },
+      "message": {
+        "type": "string",
+        "example": "Successfully logged in."
+      },
+      "auth_token": {
+        "type": "string",
+        "example": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJleHAiOjE2NzAxNjA2MTcsImlhdCI6MTY3MDE2MDU1Nywic3ViIjoiYWNtZS5vcHMifQ.n17N4AxTbL4_z65-NR46meoytauPDjImUxrLiUMSTQw"
+      }
+    }
+  },
+  "api_views.users.login_user:400": {
+    "type": "object",
+    "required": [
+      "status",
+      "message"
+    ],
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "fail"
+        ],
+        "example": "fail"
+      },
+      "message": {
+        "type": "string",
+        "example": "Invalid token. Please log in again."
+      }
+    }
+  },
+  "api_views.users.login_user:401": {
+    "type": "object",
+    "required": [
+      "status",
+      "message"
+    ],
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "fail"
+        ],
+        "example": "fail"
+      },
+      "message": {
+        "type": "string",
+        "example": "Invalid token. Please log in again."
+      }
+    }
+  },
+  "api_views.users.refresh_token:200": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "success",
+          "fail"
+        ],
+        "example": "success"
+      },
+      "message": {
+        "type": "string",
+        "example": "Token refreshed."
+      },
+      "auth_token": {
+        "type": "string"
+      }
+    }
+  },
+  "api_views.users.refresh_token:401": {
+    "type": "object",
+    "required": [
+      "status",
+      "message"
+    ],
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "fail"
+        ],
+        "example": "fail"
+      },
+      "message": {
+        "type": "string",
+        "example": "Invalid token. Please log in again."
+      }
+    }
+  },
+  "api_views.users.me:200": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "example": "success"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "example": "acme.ops"
+          },
+          "email": {
+            "type": "string",
+            "example": "ops@acme-logistics.example"
+          },
+          "admin": {
+            "type": "boolean",
+            "example": false
+          }
+        }
+      }
+    }
+  },
+  "api_views.users.me:401": {
+    "type": "object",
+    "required": [
+      "status",
+      "message"
+    ],
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "fail"
+        ],
+        "example": "fail"
+      },
+      "message": {
+        "type": "string",
+        "example": "Invalid token. Please log in again."
+      }
+    }
+  },
+  "api_views.users.get_by_username:200": {
+    "type": "object",
+    "properties": {
+      "username": {
+        "type": "string",
+        "example": "acme.ops"
+      },
+      "email": {
+        "type": "string",
+        "example": "ops@acme-logistics.example"
+      }
+    }
+  },
+  "api_views.users.get_by_username:404": {
+    "type": "object",
+    "required": [
+      "status",
+      "message"
+    ],
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "fail"
+        ],
+        "example": "fail"
+      },
+      "message": {
+        "type": "string",
+        "example": "Invalid token. Please log in again."
+      }
+    }
+  },
+  "api_views.users.delete_user:200": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "success",
+          "fail"
+        ],
+        "example": "success"
+      },
+      "message": {
+        "type": "string",
+        "example": "User deleted."
+      }
+    }
+  },
+  "api_views.users.delete_user:401": {
+    "type": "object",
+    "required": [
+      "status",
+      "message"
+    ],
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "fail"
+        ],
+        "example": "fail"
+      },
+      "message": {
+        "type": "string",
+        "example": "Invalid token. Please log in again."
+      }
+    }
+  },
+  "api_views.users.delete_user:404": {
+    "type": "object",
+    "required": [
+      "status",
+      "message"
+    ],
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "fail"
+        ],
+        "example": "fail"
+      },
+      "message": {
+        "type": "string",
+        "example": "Invalid token. Please log in again."
+      }
+    }
+  },
+  "api_views.users.update_email:400": {
+    "type": "object",
+    "required": [
+      "status",
+      "message"
+    ],
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "fail"
+        ],
+        "example": "fail"
+      },
+      "message": {
+        "type": "string",
+        "example": "Invalid token. Please log in again."
+      }
+    }
+  },
+  "api_views.users.update_email:401": {
+    "type": "object",
+    "required": [
+      "status",
+      "message"
+    ],
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "fail"
+        ],
+        "example": "fail"
+      },
+      "message": {
+        "type": "string",
+        "example": "Invalid token. Please log in again."
+      }
+    }
+  },
+  "api_views.users.update_password:400": {
+    "type": "object",
+    "required": [
+      "status",
+      "message"
+    ],
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "fail"
+        ],
+        "example": "fail"
+      },
+      "message": {
+        "type": "string",
+        "example": "Invalid token. Please log in again."
+      }
+    }
+  },
+  "api_views.users.update_password:401": {
+    "type": "object",
+    "required": [
+      "status",
+      "message"
+    ],
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "fail"
+        ],
+        "example": "fail"
+      },
+      "message": {
+        "type": "string",
+        "example": "Invalid token. Please log in again."
+      }
+    }
+  },
+  "api_views.invoices.get_all_invoices:200": {
+    "type": "object",
+    "properties": {
+      "invoices": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "invoice_ref": {
+              "type": "string"
+            },
+            "owner": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "api_views.invoices.add_new_invoice:200": {
+    "type": "object",
+    "required": [
+      "status",
+      "message"
+    ],
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "success",
+          "fail"
+        ],
+        "example": "success"
+      },
+      "message": {
+        "type": "string",
+        "example": "Invoice has been added."
+      }
+    }
+  },
+  "api_views.invoices.add_new_invoice:400": {
+    "type": "object",
+    "required": [
+      "status",
+      "message"
+    ],
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "fail"
+        ],
+        "example": "fail"
+      },
+      "message": {
+        "type": "string",
+        "example": "Invalid token. Please log in again."
+      }
+    }
+  },
+  "api_views.invoices.add_new_invoice:401": {
+    "type": "object",
+    "required": [
+      "status",
+      "message"
+    ],
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "fail"
+        ],
+        "example": "fail"
+      },
+      "message": {
+        "type": "string",
+        "example": "Invalid token. Please log in again."
+      }
+    }
+  },
+  "api_views.invoices.get_by_ref:200": {
+    "type": "object",
+    "required": [
+      "invoice_ref",
+      "amount",
+      "status",
+      "internal_note",
+      "owner"
+    ],
+    "properties": {
+      "invoice_ref": {
+        "type": "string",
+        "example": "INV-1001"
+      },
+      "amount": {
+        "type": "number",
+        "example": 15300
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "draft",
+          "sent",
+          "paid",
+          "overdue"
+        ],
+        "example": "sent"
+      },
+      "internal_note": {
+        "type": "string",
+        "example": "Net-30 agreed verbally; contract amendment still unsigned."
+      },
+      "owner": {
+        "type": "string",
+        "example": "acme.ops"
+      }
+    }
+  },
+  "api_views.invoices.get_by_ref:401": {
+    "type": "object",
+    "required": [
+      "status",
+      "message"
+    ],
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "fail"
+        ],
+        "example": "fail"
+      },
+      "message": {
+        "type": "string",
+        "example": "Invalid token. Please log in again."
+      }
+    }
+  },
+  "api_views.invoices.get_by_ref:404": {
+    "type": "object",
+    "required": [
+      "status",
+      "message"
+    ],
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "fail"
+        ],
+        "example": "fail"
+      },
+      "message": {
+        "type": "string",
+        "example": "Invalid token. Please log in again."
+      }
+    }
+  }
+}

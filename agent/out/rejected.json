@@ -6,7 +6,7 @@
       "operationId": "api_views.users.delete_user",
       "method": "DELETE",
       "path": "/users/v1/{username}",
-      "description": "unauthenticated delete request",
+      "description": "unauthenticated delete attempt",
       "auth": "none",
       "expectedStatus": 401,
       "pathParams": {

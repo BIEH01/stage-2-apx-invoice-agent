@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import Groq from "groq-sdk";
 import { loadCatalog } from "./openapi.ts";
-import { renderSpecFile } from "./render.ts";
+import { renderSpecFile, writeContractSchemas } from "./render.ts";
 import { GenerationOutput, Manifest, TestCase } from "./types.ts";
 import { validateCases } from "./validate.ts";
 
@@ -334,6 +334,9 @@ async function main() {
     writeFileSync(file, renderSpecFile(group, groupCases, provenance), "utf8");
     console.log(`Wrote ${file} (${groupCases.length} cases)`);
   }
+
+  const schemaCount = writeContractSchemas(catalog, GENERATED_DIR);
+  console.log(`Wrote contract-schemas.json (${schemaCount} response schemas)`);
 
   // Coverage bookkeeping for the manifest.
   const coveredOps = new Set(accepted.map((c) => c.operationId));

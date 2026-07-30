@@ -2,7 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadCatalog } from "./openapi.ts";
-import { renderSpecFile } from "./render.ts";
+import { renderSpecFile, writeContractSchemas } from "./render.ts";
 import { TestCase } from "./types.ts";
 import { validateCases } from "./validate.ts";
 
@@ -52,6 +52,9 @@ function main() {
     writeFileSync(file, renderSpecFile(group, cs, PROVENANCE), "utf8");
     console.log(`Wrote ${file} (${cs.length} cases)`);
   }
+
+  const schemaCountOffline = writeContractSchemas(catalog, GENERATED_DIR);
+  console.log(`Wrote contract-schemas.json (${schemaCountOffline} response schemas)`);
 
   const coveredOps = new Set(accepted.map((c) => c.operationId));
   const allOps = catalog.operations.map((o) => o.operationId);

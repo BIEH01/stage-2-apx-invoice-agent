@@ -1,4 +1,33 @@
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
+import type { Catalog } from "./openapi.ts";
 import { TestCase } from "./types.ts";
+
+/**
+ * Writes the contract's response schemas next to the generated specs, keyed by
+ * `operationId:status`, for tests/helpers/contract.ts to check bodies against.
+ *
+ * Extracted mechanically from openapi3.yml — no model involvement — so it is
+ * regenerated on every run of either generator and always matches the contract
+ * the suite was built from.
+ */
+export function writeContractSchemas(
+  catalog: Catalog,
+  generatedDir: string,
+): number {
+  const schemas: Record<string, unknown> = {};
+  for (const op of catalog.operations) {
+    for (const [status, schema] of Object.entries(op.responseSchemas)) {
+      schemas[`${op.operationId}:${status}`] = schema;
+    }
+  }
+  writeFileSync(
+    join(generatedDir, "contract-schemas.json"),
+    JSON.stringify(schemas, null, 2),
+    "utf8",
+  );
+  return Object.keys(schemas).length;
+}
 
 /**
  * Deterministic renderer: validated cases -> a Playwright spec file.
@@ -44,11 +73,18 @@ function renderCase(c: TestCase): string {
     )
     .join("\n");
 
+  // Every case gets the contract-shape check, whether or not the model chose
+  // to assert anything about the body. The model decides which requests are
+  // worth making; what a response must look like is not its call — the
+  // contract already says.
+  const contractCheck =
+    `    await expectContractShape(res, ${tsLiteral(c.operationId)}, ${c.expectedStatus});`;
+
   return `  test(${tsLiteral(`${c.id} — ${c.description}`)}, async ({ request }) => {
     const res = await request.${method}(${tsLiteral(url)}, { ${requestOpts.join(", ")} });
     expect(res.status(), 'status code').toBe(${c.expectedStatus});
-${bodyAssertions ? `    const body = await res.json().catch(() => ({}));\n${bodyAssertions}` : ""}
-  });`;
+${contractCheck}
+${bodyAssertions ? `    const body = await res.json().catch(() => ({}));\n${bodyAssertions}\n` : ""}  });`;
 }
 
 /**
@@ -67,6 +103,7 @@ export function renderSpecFile(
 // Regenerate with: npm run generate  (live LLM)  or  npm run generate:offline
 import { test, expect } from '@playwright/test';
 import { authHeader } from '../helpers/client.ts';
+import { expectContractShape } from '../helpers/contract.ts';
 
 test.describe(${JSON.stringify(`contract: ${group}`)}, () => {
 `;
